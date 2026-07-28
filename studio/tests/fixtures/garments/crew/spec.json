@@ -1,0 +1,5 @@
+{
+  "printable": { "w": 240, "h": 300 },
+  "run": ["s", "m", "l"],
+  "materials": ["bone"]
+}

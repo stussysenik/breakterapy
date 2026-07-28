@@ -1,0 +1,87 @@
+# Breakterapy
+
+**The activity is the therapy.** Breaking first — a house built so surf, climb and skate can join without a rewrite.
+
+The premise is not that clothing is therapeutic. It is that the people who train an activity to stay sane already know it, and no brand has said it back to them in their own register. Breaking is the first culture because it is where the claim is least metaphorical: the floor is where the day gets processed.
+
+## Register
+
+Underground and raw — early Stüssy, drawn rather than typeset. Clothing that carries power, from a mental-health premise, without ever naming it.
+
+**The medium is the message.** The storefront explains nothing. There is no About page, no manifesto, no caption stating the premise — if a surface needs a sentence to land, it has not landed. Meaning rides on the garment, the mark, the image and the sequence they arrive in.
+
+The mark is **hand-drawn lettering owned outright**, in the lineage where a brand's signature is literally a signature. That is a design position and a legal one: no licensed display face is ever reproduced on a garment, so the surface-reproduction trap that catches most apparel graphics cannot happen here.
+
+---
+
+## The model
+
+The designer authors. Customers fund. A maker produces.
+
+**A drop is data.** One authored file resolves into every artifact a release needs — nothing is typed twice, and nothing is uploaded by hand.
+
+```
+garments/boxytee/            drops/aw26-catharsis.ts          art/catharsis.svg
+  model.glb · pattern.dxf              │                            │
+         └───────────────────────── compose ─────────────────────────┘
+                                       │
+        ┌──────────────┬───────────────┼───────────────┬──────────────┐
+     renders        catalog          site          techpack        social
+   PDP · rotation   commerce      PDP · drop      DXF + spec     export sizes
+     lookbook        adapter        page           → maker
+```
+
+A garment is authored rarely, in CLO3D, and yields two artifacts: a mesh to render and a pattern a shop cuts from. A drop is authored often, as typed data: artwork, placement, colourway, sizes, price, window, maker, story.
+
+## Three consumers, one schema
+
+| Consumer | Surface |
+|---|---|
+| A person | the storefront — editorial pages, product, checkout |
+| An agent | JSON-LD, product feed, the studio MCP server |
+| The factory | tech pack — pattern, spec, quantities, ship-by |
+
+An agentic surface that carries its own source of truth is refused. Machine-readability is a rendering.
+
+## Refusal, not warning
+
+An invalid drop is unrepresentable. Gates refuse at the schema and at the build:
+
+- schema valid, or nothing downstream runs
+- every colourway has renders newer than its artwork
+- price ≥ unit cost × margin floor
+- `make.shipBy` ≥ `window.closes` + the maker's lead time
+- artwork inside the printable area of that pattern
+- renders deterministic — same drop bytes, same hash
+
+Every gate ships a dirty fixture it must reject. A gate that has never failed has never been tested.
+
+## Spending sequence
+
+Nothing is paid for before it earns.
+
+| Stage | Cost | Unlocked by |
+|---|---|---|
+| Build and prove | €0 — CLO 30-day trial, Shopify dev store, Vercel free tier | — |
+| Go live | ~€37/mo Shopify Basic | first real pre-order |
+| Sustain design | CLO subscription | revenue |
+| Cut-and-sew run | maker deposit | pre-orders that cleared the MOQ |
+
+The Shopify development store carries full Storefront API access and unlimited test orders, but stays password-protected — so the whole store is provable before a paid clock starts. See READINGS R4.
+
+## Where it stands
+
+Wave 2 of 4. Eight changes specified, all valid `--strict`. `drop` is complete and the `commerce` seam is gated — 32 of 129 tasks.
+
+| Wave | Changes |
+|---|---|
+| 1 | `drop` · `face` |
+| 2 | `render` · `commerce` |
+| 3 | `store` · `studio` |
+| 4 | `techpack` · `agentic` |
+
+**Open gates:** `layout`, `ledger`, `registry`, `openspec`, `drop` and `commerce` pass, each proven against a dirty fixture. The rest stay unwritten, because nothing they would measure exists yet.
+
+**Open questions:** Q1 Czech eligibility for agentic storefronts · Q2 Shopify Payments in Czechia · Q3 named makers. See DECISIONS.
+
+**Parked — the user's call, never the factory's:** the wordmark and all lettering, garment silhouette and fabric, drop artwork, storefront look and feel, pricing. No automated run may mark any of these passed.
