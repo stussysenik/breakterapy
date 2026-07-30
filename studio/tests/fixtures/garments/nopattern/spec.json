@@ -1,5 +1,20 @@
 {
+  "make": "blank",
+  "blank": { "supplier": "fixture", "sku": "NP-300-NOIR" },
   "printable": { "w": 260, "h": 340 },
   "run": ["s", "m", "l", "xl"],
-  "materials": ["bone"]
+  "materials": ["bone"],
+  "fit": {
+    "silhouette": "top",
+    "rows": [
+      { "size": "s", "chest": 540, "length": 680, "sleeve": 200 },
+      { "size": "m", "chest": 570, "length": 700, "sleeve": 210 },
+      { "size": "l", "chest": 600, "length": 720, "sleeve": 220 },
+      { "size": "xl", "chest": 630, "length": 740, "sleeve": 230 }
+    ]
+  },
+  "plates": [
+    { "colourway": "bone", "view": "front", "file": "bone-front.avif", "area": { "x": 20, "y": 30, "w": 220, "h": 280 } },
+    { "colourway": "bone", "view": "back", "file": "bone-back.avif", "area": { "x": 20, "y": 30, "w": 220, "h": 280 } }
+  ]
 }

@@ -3,12 +3,14 @@
 // index signatures and no free-form string where a set is meaningful.
 import { z } from 'zod'
 import { ACTIVITIES, SIZES, COLOURWAYS, CURRENCIES } from './enums.ts'
+import { ID } from './season.ts'
 
 const mm = z.int().nonnegative()
 const span = z.int().positive()
 
-/** season-name, lowercase, one hyphen. */
-const dropId = z.string().regex(/^[a-z0-9]+-[a-z0-9]+$/)
+/** season-name, lowercase, one hyphen. The pattern is `season.ts`'s — a drop id
+ * carries the season, so the format and the derivation read one source. */
+const dropId = z.string().regex(ID)
 /** a single short compound, matching a directory under garments/. */
 const garmentId = z.string().regex(/^[a-z0-9]+$/)
 

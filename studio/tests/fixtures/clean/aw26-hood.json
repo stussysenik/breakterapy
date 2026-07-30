@@ -1,0 +1,22 @@
+{
+  "id": "aw26-hood",
+  "activity": "breaking",
+  "garment": "hoodie",
+  "art": {
+    "src": "art/hood.avif",
+    "place": { "x": 20, "y": 20, "w": 240, "h": 320 }
+  },
+  "colourways": ["bone", "ink"],
+  "sizes": ["s", "m", "l", "xl"],
+  "price": { "amount": 12900, "currency": "eur" },
+  "window": { "opens": "2026-09-15", "closes": "2026-09-29" },
+  "make": {
+    "maker": "fixture",
+    "leadDays": 30,
+    "unitCost": 4200,
+    "marginFloor": 2.5,
+    "shipBy": "2026-11-15",
+    "moq": 40
+  },
+  "story": "Heavier weight for the nights the floor runs long."
+}

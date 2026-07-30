@@ -1,0 +1,4 @@
+/* A type size chosen in pixels instead of by hierarchy. */
+.title {
+	font-size: 15px;
+}

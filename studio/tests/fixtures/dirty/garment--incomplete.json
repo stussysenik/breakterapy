@@ -1,7 +1,7 @@
 {
-  "id": "aw26-catharsis",
+  "id": "aw26-nomesh",
   "activity": "breaking",
-  "garment": "nopattern",
+  "garment": "nomesh",
   "art": {
     "src": "art/catharsis.svg",
     "place": { "x": 10, "y": 20, "w": 240, "h": 300 }

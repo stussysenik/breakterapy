@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "es2023",
-    "lib": ["es2023"],
+    "lib": ["es2023", "dom"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "types": ["node"],
@@ -19,6 +19,12 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["studio/**/*.ts", "store/**/*.ts", "drops/**/*.ts"],
-  "exclude": ["store/tests/dirty"]
+  "include": [
+    "studio/**/*.ts",
+    "store/ds/**/*.ts",
+    "store/lib/**/*.ts",
+    "store/tests/**/*.ts",
+    "drops/**/*.ts"
+  ],
+  "exclude": ["node_modules", "store/tests/dirty", "studio/tests/dirty"]
 }

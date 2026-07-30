@@ -1,0 +1,8 @@
+[
+  { "id": "o1", "drop": "aw26-catharsis", "size": "s", "qty": 1, "state": "cleared" },
+  { "id": "o2", "drop": "aw26-catharsis", "size": "s", "qty": 1, "state": "cleared" },
+  { "id": "o3", "drop": "aw26-catharsis", "size": "s", "qty": 1, "state": "cleared" },
+  { "id": "o6", "drop": "aw26-catharsis", "size": "m", "qty": 8, "state": "cleared" },
+  { "id": "o8", "drop": "aw26-catharsis", "size": "l", "qty": 12, "state": "cleared" },
+  { "id": "o10", "drop": "aw26-catharsis", "size": "xl", "qty": 5, "state": "cleared" }
+]

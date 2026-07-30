@@ -6,3 +6,8 @@ bin/
 !.env.example
 .DS_Store
 *.blend1
+store/.next/
+store/.next-face/
+store/.next-store/
+store/public/
+store/next-env.d.ts

@@ -1,0 +1,31 @@
+{
+  "drop": { "value": "aw26-catharsis", "from": "drop.id" },
+  "garment": { "value": "cargo", "from": "drop.garment" },
+  "pattern": { "value": "garments/cargo/pattern.dxf", "from": "garment.pattern" },
+  "printable": { "value": { "w": 200, "h": 260 }, "from": "garment.printable" },
+  "run": { "value": ["s", "m", "l", "xl"], "from": "garment.run" },
+  "fit": {
+    "value": {
+      "silhouette": "bottom",
+      "rows": [
+        { "size": "s", "waist": 380, "inseam": 720, "rise": 290 },
+        { "size": "m", "waist": 400, "inseam": 740, "rise": 300 },
+        { "size": "l", "waist": 420, "inseam": 760, "rise": 310 },
+        { "size": "xl", "waist": 440, "inseam": 780, "rise": 320 }
+      ]
+    },
+    "from": "garment.fit"
+  },
+  "materials": { "value": ["bone", "ink"], "from": "drop.colourways" },
+  "quantities": [
+    { "size": "s", "value": 3, "from": ["o1", "o2", "o3"] },
+    { "size": "m", "value": 14, "from": ["o6", "o7"] },
+    { "size": "l", "value": 16, "from": ["o8", "o9"] },
+    { "size": "xl", "value": 8, "from": ["o10", "o11"] }
+  ],
+  "shipBy": { "value": "2026-10-01", "from": "drop.make.shipBy" },
+  "terms": {
+    "value": { "maker": "fixture", "unitCost": 2600, "moq": 40, "leadDays": 30 },
+    "from": "quote"
+  }
+}

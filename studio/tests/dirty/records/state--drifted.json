@@ -1,0 +1,13 @@
+{
+  "wave": 1,
+  "change": "drop",
+  "task": null,
+  "gates": {},
+  "blocked": false,
+  "blocked_reason": null,
+  "next": [],
+  "changes": [
+    { "id": "drop", "done": 0, "total": 1, "archived": false }
+  ],
+  "updated": "2026-07-29"
+}

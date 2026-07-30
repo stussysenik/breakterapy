@@ -1,14 +1,14 @@
 ## 1. Job resolution
 
-- [ ] 1.1 Resolve a parsed drop into a flat job — absolute paths, concrete materials, named frames
-- [ ] 1.2 Assert the job type carries no drop vocabulary
-- [ ] 1.3 Job serialization is canonical and hashable
+- [x] 1.1 Resolve a parsed drop into a flat job — absolute paths, concrete materials, named frames
+- [x] 1.2 Assert the job type carries no drop vocabulary
+- [x] 1.3 Job serialization is canonical and hashable
 
 ## 2. Blender boundary
 
-- [ ] 2.1 Entry script consuming one job file, writing only the named frames
-- [ ] 2.2 Boundary gate: the script reads no project path outside its job
-- [ ] 2.3 Fail by name when Blender is absent
+- [x] 2.1 Entry script consuming one job file, writing only the named frames
+- [x] 2.2 Boundary gate: the script reads no project path outside its job
+- [x] 2.3 Fail by name when Blender is absent
 
 ## 3. Determinism
 

@@ -1,0 +1,22 @@
+{
+  "make": "blank",
+  "blank": { "supplier": "fixture", "sku": "HW-400-BONE" },
+  "printable": { "w": 300, "h": 400 },
+  "run": ["s", "m", "l", "xl"],
+  "materials": ["bone", "ink"],
+  "fit": {
+    "silhouette": "top",
+    "rows": [
+      { "size": "s", "chest": 580, "length": 690, "sleeve": 610 },
+      { "size": "m", "chest": 610, "length": 710, "sleeve": 630 },
+      { "size": "l", "chest": 640, "length": 730, "sleeve": 650 },
+      { "size": "xl", "chest": 670, "length": 750, "sleeve": 670 }
+    ]
+  },
+  "plates": [
+    { "colourway": "bone", "view": "front", "file": "bone-front.avif", "area": { "x": 20, "y": 30, "w": 260, "h": 340 } },
+    { "colourway": "bone", "view": "back", "file": "bone-back.avif", "area": { "x": 20, "y": 30, "w": 260, "h": 340 } },
+    { "colourway": "ink", "view": "front", "file": "ink-front.avif", "area": { "x": 20, "y": 30, "w": 260, "h": 340 } },
+    { "colourway": "ink", "view": "back", "file": "ink-back.avif", "area": { "x": 20, "y": 30, "w": 260, "h": 340 } }
+  ]
+}

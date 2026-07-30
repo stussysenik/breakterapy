@@ -71,16 +71,18 @@ The Shopify development store carries full Storefront API access and unlimited t
 
 ## Where it stands
 
-Wave 2 of 4. Eight changes specified, all valid `--strict`. `drop` is complete and the `commerce` seam is gated — 32 of 129 tasks.
+Wave 2 of 4. Eight changes specified, all valid `--strict`. `drop` is complete; the `commerce` seam, the render job and the typed scale are gated — 45 of 129 tasks.
 
 | Wave | Changes |
-|---|---|
+|---|---|---|
 | 1 | `drop` · `face` |
 | 2 | `render` · `commerce` |
 | 3 | `store` · `studio` |
 | 4 | `techpack` · `agentic` |
+| 5 | `season` · `blank` |
+| 6 | `print` · `onepage` |
 
-**Open gates:** `layout`, `ledger`, `registry`, `openspec`, `drop` and `commerce` pass, each proven against a dirty fixture. The rest stay unwritten, because nothing they would measure exists yet.
+**Open gates:** `layout`, `ledger`, `registry`, `openspec`, `drop`, `commerce` and `face` pass, each proven against a dirty fixture. `render` proves the job and the Blender boundary, then fails by design: no frame exists. The rest stay unwritten, because nothing they would measure exists yet.
 
 **Open questions:** Q1 Czech eligibility for agentic storefronts · Q2 Shopify Payments in Czechia · Q3 named makers. See DECISIONS.
 

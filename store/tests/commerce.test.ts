@@ -9,11 +9,14 @@ import { join } from 'node:path'
 import { parseDrop } from '../../studio/schema/parse.ts'
 import type { Drop } from '../../studio/schema/drop.ts'
 
+import type { Shot } from '../ds/measure.ts'
+import type { SeenString } from '../ds/probe.ts'
+
 import type { Commerce } from '../lib/commerce/adapter.ts'
 import { BREACHES, scan } from '../lib/commerce/boundary.ts'
 import { productOf, reconcile, skuOf } from '../lib/commerce/catalog.ts'
 import { fixtureCommerce } from '../lib/commerce/fixture.ts'
-import { TERMS, obligationsOf } from '../lib/commerce/obligations.ts'
+import { DUTIES, TERMS, obligationsOf, unstated, type Duty } from '../lib/commerce/obligations.ts'
 import type { CartId, Sku, VendorVariant } from '../lib/commerce/types.ts'
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
@@ -126,6 +129,86 @@ test('pre-order obligations derive from the drop', () => {
 	assert.deepEqual(product.obligations, obligations, 'the product states different terms')
 })
 
+// --- obligations at the point of sale ----------------------------------------
+
+// A measured point of sale, as a served page reports one: `Value` renders a
+// label and a value as two elements, so each obligation arrives as two strings
+// in the region that holds it.
+const said = (text: string): SeenString => ({
+	region: 'terms',
+	text,
+	words: text.split(/\s+/).length,
+	ranked: true,
+})
+
+const sale = (strings: readonly SeenString[], surface: Shot['surface'] = 'product'): Shot => ({
+	surface,
+	path: `/${drop.id}`,
+	seen: {
+		width: 1200,
+		regions: [],
+		sections: [],
+		scroll: { mode: 'on', html: 'visible', body: 'visible' },
+		ranks: [],
+		strings: [...strings],
+		loose: [],
+	},
+	weight: 0,
+	requests: 0,
+})
+
+const STATED: readonly SeenString[] = [
+	said('ship by'),
+	said(drop.make.shipBy),
+	said('withdrawal'),
+	said(`${TERMS.withdrawalDays} days`),
+	said('capture'),
+	said(TERMS.capture),
+]
+
+test('a point of sale stating both obligations is refused by nothing', () => {
+	assert.deepEqual(unstated(sale(STATED), obligationsOf(drop)), [])
+})
+
+test('a surface that is not a point of sale carries no obligation', () => {
+	assert.deepEqual(unstated(sale([], 'one'), obligationsOf(drop)), [])
+})
+
+// One defect each: the date stripped, the date drifted off the drop, and the
+// withdrawal right gone.
+const WEAKENINGS: readonly (readonly [Duty, readonly SeenString[]])[] = [
+	['shipBy', STATED.filter((string) => string.text !== drop.make.shipBy)],
+	['shipBy', STATED.map((string) => (string.text === drop.make.shipBy ? said('2027-01-01') : string))],
+	['withdrawal', STATED.filter((string) => !/withdrawal|days/.test(string.text))],
+]
+
+test('a point of sale missing an obligation is refused, naming both', () => {
+	const terms = obligationsOf(drop)
+
+	for (const [duty, strings] of WEAKENINGS) {
+		const found = unstated(sale(strings), terms)
+		assert.equal(found.length, 1, `${duty} fired ${found.map((f) => f.duty).join(', ') || 'nothing'}`)
+
+		const [fault] = found
+		assert.ok(fault)
+		assert.equal(fault.duty, duty)
+		assert.equal(fault.surface, 'product')
+		assert.equal(fault.region, 'terms')
+
+		const owed = duty === 'shipBy' ? terms.shipBy : String(terms.withdrawalDays)
+		assert.ok(fault.detail.includes(owed), `the fault does not name what is owed: ${fault.detail}`)
+	}
+})
+
+test('every duty ships a weakening the audit refuses', () => {
+	const covered = new Set(WEAKENINGS.map(([duty]) => duty))
+	assert.deepEqual(
+		DUTIES.filter((duty) => !covered.has(duty)),
+		[],
+		'a duty the audit can report ships no weakening',
+	)
+})
+
 // --- cart -------------------------------------------------------------------
 
 const stocked = async (): Promise<{ commerce: Commerce; id: CartId; sku: Sku }> => {
@@ -161,6 +244,18 @@ test('a client quantity the server disagrees with is replaced', async () => {
 
 	const fetched = await commerce.cart(id)
 	assert.deepEqual(fetched, cart, 'a later read disagrees with the mutation that returned it')
+})
+
+test('the cart states the obligations of its lines, and none when it has none', async () => {
+	const { commerce, id, sku } = await stocked()
+
+	assert.equal((await commerce.cart(id)).terms, undefined, 'an empty cart states a ship-by')
+
+	const cart = await commerce.setLine(id, sku, 1)
+	assert.deepEqual(cart.terms, obligationsOf(drop), 'the cart states terms the drop does not')
+
+	const emptied = await commerce.setLine(id, sku, 0)
+	assert.equal(emptied.terms, undefined, 'the terms outlived the last line')
 })
 
 // --- checkout ---------------------------------------------------------------
@@ -207,6 +302,13 @@ test('every breach ships a dirty fixture the scan rejects', () => {
 })
 
 // --- swap proof -------------------------------------------------------------
+
+test('one file names an implementation, so the swap is one line', () => {
+	// The scan above proves no other file outside the boundary names one. This
+	// proves the exemption is used rather than vacuous: the choice lives here.
+	const picker = readFileSync(join(STORE, 'lib/backend.ts'), 'utf8')
+	assert.match(picker, /from '\.\/commerce\/fixture\.ts'/, 'backend.ts names no implementation')
+})
 
 test('a flow written against the interface runs on an implementation it never named', async () => {
 	// Storefront-shaped: it knows Commerce and nothing about who implements it.

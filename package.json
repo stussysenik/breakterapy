@@ -6,14 +6,28 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "check": "tsc --noEmit",
-    "test": "node --test 'studio/tests/*.test.ts' 'store/tests/*.test.ts'"
+    "check": "tsc --noEmit && tsc --noEmit -p store",
+    "test": "node --test 'studio/tests/*.test.ts' 'store/tests/*.test.ts'",
+    "dev": "next dev store",
+    "build": "next build store",
+    "start": "next start store"
   },
   "dependencies": {
+    "next": "^16.2.12",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "sharp": "^0.35.3",
+    "three": "^0.185.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/node": "^26.1.2",
-    "typescript": "^7.0.2"
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.185.1",
+    "@unocss/postcss": "^66.7.5",
+    "postcss": "^8.5.24",
+    "typescript": "^7.0.2",
+    "unocss": "^66.7.5"
   }
 }

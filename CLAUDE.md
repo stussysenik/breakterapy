@@ -82,6 +82,17 @@ Specs are managed by **OpenSpec**: changes in `openspec/changes/`, living specs 
 - Every gate ships a **dirty fixture** it must reject. A gate that has never failed has never been tested.
 - **A gate that passes only because a sentence exists is itself the defect.** Fix the gate, then the surface.
 
+### Measurement
+
+A gate is an instrument. Six corrections so far have been about the instrument, not the surface it read — so the instrument carries law of its own.
+
+- **Two sides, two routes.** A gate comparing two projections resolves each side by a different route, and is proven by weakening one of them — L8.
+- **An input the tree does not author is declared in one registry, resolved from disk, and named by the gate when absent** — L9. A second registry for the same kind of thing is the defect, not the missing file.
+- **A ceiling is read before the bytes are written.** An artifact landing on a budgeted surface is encoded against that surface's ceiling; a format the route accepts is not a format the budget affords — L10.
+- **An installed artifact is proven against the decision that named it** — parsed axes, recorded byte count — never against its family name — L11.
+- **A window ends on the thing it measures going quiet, never on a duration** — L13. Bytes a surface pulls speculatively for another surface are refused at the source or measured separately.
+- **A scan over source asserts code shapes, never vocabulary** — L14. A file punished for documenting itself teaches deletion of the explanation.
+
 ## Naming
 
 Names are law — as short as possible without losing meaning. Would another person type this from memory? If not, it is too long.
@@ -91,7 +102,18 @@ Names are law — as short as possible without losing meaning. Would another per
 - **Fields**: single lowercase word — `price`, `make`, `art`, `window`. Not `productionDetails`.
 - **Sizes and colourways**: closed enums, lowercase — `s m l xl`, `bone ink`.
 - **Capitalization encodes category**: `PascalCase` types (`Drop`, `Garment`), `UPPER` constants, `lowercase` ids and values.
-- **Scripts** sit on a fixed registry: `verify_*.sh` proves, `lint.sh` refuses, `serve.sh` runs. A new name is a deliberate addition, and the registry is the review.
+- **Scripts** sit on a fixed registry: `verify_*.sh` proves, `lint.sh` refuses, `serve.sh` runs, `dispatcher.sh` reports. A new name is a deliberate addition, and the registry is the review.
+
+## On Hold
+
+Shelved until conditions change: a device with the software, a paid account that revenue justifies, or the first real maker. Not archived — the work is specified and gated, and unblocking it is one input away. A held change is not reopened; it is picked up where it stopped.
+
+| Change | Why held | Unblocked by |
+|---|---|---|
+| `render` 3.x–5.x | needs Blender + CLO mesh. Blender is ARM-native but the user has not installed it; CLO3D is a paid trial and the user does not run it | `brew install blender` + one CLO export into `garments/*/model.glb` |
+| `studio` 2.3 | same blocker — `drop.render` shells out to Blender | same |
+| `commerce` 2.x | needs D5 promoted from `proposed` to `agreed` and a Shopify dev store provisioned | user decision + one free dev store at partners.shopify.com |
+| `print` plates | a blank's plates are supplier photography or a bought blank and an afternoon; the licence question is unanswered (Q5) | Q5 resolved in READINGS, or photographing a bought blank |
 
 ## Surgical Minimalism
 
@@ -107,6 +129,7 @@ Names are law — as short as possible without losing meaning. Would another per
 - **`sh` orchestrates** — run a thing, check its exit code, sequence gates. No data structures. Anything that must run when the build is broken stays here.
 - **TypeScript computes** — anything reading the project's own data: drops, tokens, specs, records. Same language as the product, so a tool is typechecked rather than trusted.
 - **No third language.** Not Rust, not Ruby, not Python, not Elixir. Reaching for one means the job was miscategorised. Adding one requires a written falsifier and a ledger decision.
+- **`bin/` is cleared by deleting it**, never by signalling whatever matches a build tool's name. A process pattern is listed with `pgrep -fl` and read before anything is killed — L12.
 - **Named carve-out — Blender Python.** Headless rendering runs through Blender's own scripting API. That script is a plugin boundary belonging to Blender, not a general-purpose tool of this repo. It may not read the drop schema directly: TypeScript resolves a drop into a flat render job, Blender Python consumes only that. Any growth beyond "consume a job, write frames" is a miscategorisation.
 
 | Place | Holds |
@@ -115,16 +138,20 @@ Names are law — as short as possible without losing meaning. Would another per
 | `drops/` | typed drop definitions — the only thing authored per release |
 | `garments/` | CLO exports per garment — `model.glb`, `pattern.dxf`, `spec.json` |
 | `art/` | artwork sources |
-| `studio/` | the pipeline — schema, gates, render, catalog, tech pack, MCP server. `verify_studio.sh` beside it |
+| `studio/` | the pipeline — schema, gates, render, catalog, tech pack, MCP server, records derivation (`track.ts`). `verify_studio.sh` beside it |
 | `store/` | the storefront. `verify_store.sh` beside it |
 | `bin/` | build output only — generated, gitignored, never authored, never a source of truth |
+| `tasks/` | the ledger — board, wave, lessons, session log, and `dispatcher.sh` beside them |
 | `openspec/` · `DOCS/` | specs · records |
+| `.claude/` | harness wiring — the hooks that run the handoff protocol |
 
 **One derivation, many renderings.** A number the tree already records is never re-typed. Price lives in the drop; the PDP, the catalog and the tech pack read it.
 
 ## Communication Format
 
-- **Default reply ~5 sentences**, each one reasoned deeply and surfaced as a distilled conclusion.
+- **Five sentences, pre-thought.** A reply is five simple sentences, each one already reasoned to its conclusion before it is written. The thinking does not appear; only its result does.
+- **Simple words, plain syntax.** A sentence a reader parses twice was written once too fast.
+- **Intention is stated, never implied.** Each sentence says what is true or what will be done — not what is being considered, weighed or explored aloud.
 - Bullets and short paragraphs, never walls of prose. Each bullet carries one load-bearing conclusion.
 - Full picture per reply: what happened, why, what is open. Expand only on explicit request.
 - **Answer first, act second** — every response opens with a text answer stating what will be done. Tool calls follow the answer, never precede it.
@@ -136,13 +163,100 @@ Names are law — as short as possible without losing meaning. Would another per
 - **Claude never commits or stages files in an attended session.** The user reviews and commits — this protects the commit boundary as a user decision.
 - Versioning is semver by commit type: `fix:` patch, `feat:` minor, `!` major, `docs:`/`chore:` no bump.
 
-## Continue Protocol
+## Handoff
 
-1. Read `tasks/state.md` — current wave, change, task, blockers.
-2. Run `./status.sh` — the full horizon.
-3. Dispatch the next eligible task; record the result in `tasks/state.md` and append one line to `tasks/session.log`.
-4. Run `./verify.sh` where applicable and record gate results.
+Conversation history is assumed lost between sessions. **Disk is the only memory** — so the record is machinery, not discipline. A rule the tree does not enforce is a rule the next session will not follow.
 
-Conversation history is assumed lost between sessions. **Disk is the only memory.**
+- **Derived, never typed.** Task counts in `tasks/state.md` are a rendering of `openspec/changes/*/tasks.md`. `studio/track.ts` writes them, editing any `tasks.md` triggers the rewrite, and the `records` gate refuses a hand-typed number that disagrees with its source. Correcting a count by hand is treating the symptom.
+- **Session start.** `./status.sh` runs on its own and prints the whole horizon — board, ledger counters, the first unblocked task per eligible change, and what the user owes. Nothing needs reading to know what to pick up.
+- **Session end.** The `Stop` hook refuses a silent exit: source newer than `tasks/session.log` blocks until one line is appended; a change standing at `n/n` blocks until it is archived.
+- **Archiving.** `studio/track.ts --archive` archives every change whose tasks are all `[x]` — spec synced into `openspec/specs/`, change moved under `openspec/changes/archive/`. Archived changes stay on the board; completed work is still recorded work.
+- **The hooks are the protocol.** They live in `.claude/settings.json` and are named by the `layout` gate, so deleting them fails the tree rather than silently reverting the project to discipline.
+
+### Parallel agents
+
+N agents, one tree. Each is a letter — `a`, `b`, `c` — given at session start and carried
+by everything it writes. Adding an agent adds no overhead: the protocol scales by identity
+on disk, not by coordination in conversation.
+
+- **The change is the unit of claim.** An agent holds one change and edits only what that
+  change owns. Two agents in one change is the defect; the other takes another change or
+  waits. `openspec/changes/<change>/.agent` holds one letter, written before the first
+  edit.
+- **`tasks/dispatcher.sh <letter>` hands out the next task for the agent — either an
+  unclaimed change or the next task of one the agent already holds.** With no letter it
+  prints the full supervisor board: every active change, who holds it, blocked reasons.
+- **`tasks/dispatcher.sh --agents` prints the claim table.** One line per change with its
+  agent letter and task count. A change without a `.agent` file is free.
+- **Inter-agent dependency resolves on disk, never in conversation.** If B holds a change A
+  needs, A writes `Blocked: waits on B — <change>/<task>` in `tasks/state.md`. The board
+  prints it; B picks it up next session. No messages, no handoff doc.
+- **A sync point is a verify run.** Before either agent archives, both run `./verify.sh`.
+  A gate the other broke is caught by the instrument, not flagged in a summary.
+- **`tasks/session.log` takes one line per agent per session, prefixed with the letter.**
+  The `Stop` hook fires per session; two sessions ended on one line record neither.
+- **No agent commits.** Git policy is unchanged: one tree, one reviewer, the user.
+
+### Supervisor
+
+The supervisor reads `./status.sh` once and knows everything the tree records. The board
+states every active change, who holds it, the blocked chain, the wave, and the next task
+per agent. There is no separate dashboard — a second view of the same data is where facts
+disagree with themselves.
+
+To pick up an agent's work mid-change: read the change's `tasks.md` for what is done and
+what remains, check the `.agent` file for who holds it, and begin. The spec is the source
+of truth; the delta spec and the codebase together tell you what was implemented and what
+was not. No handoff summary is needed because disk is the only memory.
+
+To intervene: write `Blocked`, `Gates`, or a task state to disk directly. The next agent
+reads it cold. The tree enforces correctness; your role is direction, not translation
+between sessions.
+
+### Session Budget
+
+**200k tokens is the implementation ceiling for one session.** Past it, a session is paying
+compaction tax to re-derive what it already knew, and the next one starts from a summary
+instead of from disk.
+
+- **The ceiling is a handoff trigger, not a warning.** On approach: stop implementing, tick
+  what is verified, write `Blocked` and `Gates`, append the session line, and end. The
+  remaining work is already in `openspec/changes/*/tasks.md` — that is what it is for.
+- **Never carry a half-finished change across the ceiling in context.** Carry it on disk.
+  A task that cannot be picked up cold by `./status.sh` is a task that was recorded wrong.
+- **One change per session where the change is large.** `face` and `store` together were two
+  changes and thirty tasks in one context; they belonged in two sessions.
+- **Cheap work is not exempt.** Reading a file to re-learn something `tasks/state.md`
+  already says is the expensive kind of cheap.
+- **Land the change before the ceiling, not at it.** By 150k, stop opening new work and
+  spend the remainder landing what is open: a change in `openspec/changes/` with its
+  `tasks.md`, the wave row in `tasks/state.md`, `node studio/track.ts`, `./verify.sh`, the
+  session line. A session that hits 200k mid-edit hands over a summary; a session that
+  lands at 170k hands over a ledger.
+- **Scope arriving mid-session goes to disk, not into context.** A new ask during
+  implementation becomes a change or a task, and is picked up cold. Absorbing it into the
+  running session is how one change became two and thirty tasks — see L7.
+
+### Records
+
+Each file answers exactly one question and has exactly one writer. A fact recorded twice is a fact that will disagree with itself.
+
+| File | Question | Written by |
+|---|---|---|
+| `DOCS/BREAKTERAPY.mdx` | what this is, and what is settled | user direction |
+| `DOCS/FACTORY.md` | how the law is executed, and how to check it was | whoever changes the mechanism |
+| `DOCS/DECISIONS.md` | what was decided, what is still open | Claude proposes, user promotes |
+| `DOCS/READINGS.md` | what a source proved | Scholar |
+| `DOCS/RELEASE.md` | what is due, and when | the calendar |
+| `openspec/` | what is required, and what is left | Teacher writes, Student ticks |
+| `tasks/state.md` | where the work stands | `studio/track.ts`, except its judgment cells |
+| `tasks/state.json` | the same board, for a program to read | `studio/track.ts --write` |
+| `tasks/todo.md` | the current wave, in order | Student |
+| `tasks/session.log` | what each session changed | one appended line per agent per session |
+| `tasks/lessons.md` | what a correction taught | after any correction |
+
+`tasks/state.json` is one writer's second rendering, never a second source: `dispatcher.sh` reads only the JSON, and a fact that reaches neither file was not recorded.
+
+`tasks/state.md` holds two cells no derivation can write: `Blocked` names what waits and on what, `Gates` names what each gate proved and what it did not. Both are authored judgment — the `records` gate only refuses a `Blocked` cell it cannot parse.
 
 "If it's not said, it's assumed" — every assumption lives in a spec or in this file, or it does not exist.

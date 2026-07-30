@@ -21,20 +21,14 @@ would hardcode an unpromoted decision and no gate could exercise it.
 
 ## 4. Pre-order obligations
 
-Held: 4.1, 4.2 and 4.4 measure a surface. `store/` carries no surface until `face`
-clears the parked wordmark. The obligation values exist and are gated as data.
-
-- [ ] 4.1 Ship-by date rendered at the point of sale from the drop
-- [ ] 4.2 Withdrawal right surfaced
+- [x] 4.1 Ship-by date rendered at the point of sale from the drop
+- [x] 4.2 Withdrawal right surfaced
 - [x] 4.3 Capture timing recorded
-- [ ] 4.4 Dirty fixture: a pre-order surface missing the ship-by date must fail
+- [x] 4.4 Dirty fixture: a pre-order surface missing the ship-by date must fail
 
 ## 5. Swap proof and gate
 
-Held: 5.2 needs a storefront to compile. The seam is proven by a flow typed against
-the interface alone, which names no implementation.
-
 - [x] 5.1 In-memory fixture adapter satisfying the interface
-- [ ] 5.2 Storefront compiles and tests pass against the fixture with no storefront file changed
+- [x] 5.2 Storefront compiles and tests pass against the fixture with no storefront file changed
 - [x] 5.3 All gates run against a development store; report live capture as unproven
 - [x] 5.4 Register in `store/verify_store.sh`, record in `tasks/state.md`

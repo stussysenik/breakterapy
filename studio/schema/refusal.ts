@@ -13,7 +13,9 @@ export const RULES = [
 	'range', // number outside its declared bound
 	'format', // string outside its declared format
 	'unknown', // a key the closed type does not declare
-	'incomplete', // garment directory missing an artifact
+	'incomplete', // garment directory missing an artifact its making method owes
+	'conflict', // garment directory carrying an artifact its making method does not use
+	'season', // the season the id names does not open in the window's year
 	'order', // window.opens not earlier than window.closes
 	'lead', // make.shipBy earlier than window.closes plus make.leadDays
 	'floor', // price.amount below make.unitCost times make.marginFloor

@@ -1,0 +1,36 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/status.sh",
+            "statusMessage": "Reading the board"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "grep -q 'openspec/changes/[^\"]*tasks\\.md' && node \"$CLAUDE_PROJECT_DIR\"/studio/track.ts --write || true"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/studio/track.ts --stop"
+          }
+        ]
+      }
+    ]
+  }
+}

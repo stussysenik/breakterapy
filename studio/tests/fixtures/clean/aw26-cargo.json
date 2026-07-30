@@ -1,0 +1,22 @@
+{
+  "id": "aw26-cargo",
+  "activity": "breaking",
+  "garment": "cargo",
+  "art": {
+    "src": "art/cargo.avif",
+    "place": { "x": 10, "y": 10, "w": 180, "h": 240 }
+  },
+  "colourways": ["ink"],
+  "sizes": ["s", "m", "l", "xl"],
+  "price": { "amount": 14900, "currency": "eur" },
+  "window": { "opens": "2026-09-15", "closes": "2026-09-29" },
+  "make": {
+    "maker": "fixture",
+    "leadDays": 30,
+    "unitCost": 5200,
+    "marginFloor": 2.5,
+    "shipBy": "2026-11-15",
+    "moq": 40
+  },
+  "story": "Cut for the knee that takes the weight."
+}

@@ -1,5 +1,19 @@
 {
+  "make": "blank",
+  "blank": { "supplier": "fixture", "sku": "CR-200-CREAM" },
   "printable": { "w": 240, "h": 300 },
   "run": ["s", "m", "l"],
-  "materials": ["bone"]
+  "materials": ["bone"],
+  "fit": {
+    "silhouette": "top",
+    "rows": [
+      { "size": "s", "chest": 520, "length": 660, "sleeve": 580 },
+      { "size": "m", "chest": 550, "length": 680, "sleeve": 600 },
+      { "size": "l", "chest": 580, "length": 700, "sleeve": 620 }
+    ]
+  },
+  "plates": [
+    { "colourway": "bone", "view": "front", "file": "bone-front.avif", "area": { "x": 20, "y": 30, "w": 200, "h": 240 } },
+    { "colourway": "bone", "view": "back", "file": "bone-back.avif", "area": { "x": 20, "y": 30, "w": 200, "h": 240 } }
+  ]
 }

@@ -3,6 +3,7 @@
 import type { DropShape } from './drop.ts'
 import type { Garment } from './garment.ts'
 import type { Refusal } from './refusal.ts'
+import { opening, stampOf, yearOf } from './season.ts'
 
 const DAY = 86_400_000
 
@@ -11,6 +12,24 @@ const iso = (ms: number): string => new Date(ms).toISOString().slice(0, 10)
 
 export const crossFieldRefusals = (drop: DropShape, garment: Garment): readonly Refusal[] => {
 	const out: Refusal[] = []
+
+	// The season is stated twice — as the id's stamp and as the window's year —
+	// and the index reads both. Two digits alone cannot say which century, so the
+	// window supplies it; a window that then disagrees with the stamp leaves the
+	// year underivable, and no surface may pick one.
+	const stamp = stampOf(drop.id)
+	if (stamp !== undefined) {
+		const year = yearOf(stamp.short, drop.window.opens)
+		const opens = Number(drop.window.opens.slice(0, 4))
+		const legal = opening(stamp.code, year)
+		if (!legal.includes(opens)) {
+			out.push({
+				path: 'id',
+				rule: 'season',
+				detail: `${drop.id} names season ${year}, opening in ${legal.join(' or ')}; window opens ${drop.window.opens}`,
+			})
+		}
+	}
 
 	if (day(drop.window.opens) >= day(drop.window.closes)) {
 		out.push({

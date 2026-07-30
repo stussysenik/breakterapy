@@ -1,0 +1,15 @@
+{
+  "make": "pattern",
+  "printable": { "w": 260, "h": 340 },
+  "run": ["s", "m", "l", "xl"],
+  "materials": ["bone"],
+  "fit": {
+    "silhouette": "top",
+    "rows": [
+      { "size": "s", "chest": 540, "length": 680, "sleeve": 200 },
+      { "size": "m", "chest": 570, "length": 700, "sleeve": 210 },
+      { "size": "l", "chest": 600, "length": 720, "sleeve": 220 },
+      { "size": "xl", "chest": 630, "length": 740, "sleeve": 230 }
+    ]
+  }
+}

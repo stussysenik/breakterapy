@@ -1,0 +1,123 @@
+@unocss;
+
+/* The reset. Every value here is a token or a keyword; there is no number in
+   this file that the scale does not already hold.
+
+   `--face` and `--mono` are tokens now, and the two `@font-face` blocks that
+   load them are generated from the same names — see store/ds/emit.ts. Neither
+   carries a fallback stack on purpose: the files are declared inputs, so a
+   deleted face returns the surface to the browser's default and leaves the
+   gate naming what is missing, rather than to a substitute chosen here. */
+
+@view-transition {
+	navigation: auto;
+}
+
+@keyframes section-in {
+	from {
+		opacity: 0;
+		translate: 0 8px;
+	}
+	to {
+		opacity: 1;
+		translate: 0 0;
+	}
+}
+
+@media not (prefers-reduced-motion: reduce) {
+	[data-section]:not([data-section="loading"]) {
+		animation: section-in linear both;
+		animation-timeline: view();
+		animation-range: entry 0% cover 30%;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	font-family: var(--face);
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: var(--s-0);
+	background-color: var(--c-bg);
+	color: var(--c-fg);
+	font-size: var(--t-meta);
+	line-height: 1.4;
+	-webkit-font-smoothing: antialiased;
+}
+
+img,
+canvas,
+svg {
+	display: block;
+	max-inline-size: 100%;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+button[disabled] {
+	cursor: default;
+	color: var(--c-dim);
+}
+
+h1,
+h2,
+p {
+	margin: var(--s-0);
+	font-size: inherit;
+	font-weight: inherit;
+}
+
+/* Cross-document view transition. One directive, no library — zero bytes. */
+@view-transition {
+	navigation: auto;
+}
+
+/* Section entry animation. Scroll-driven via view() timeline — no duration,
+   so the offset is positional and DURATIONS does not apply. The translate
+   offset is space(1) = BASE = 8px, which is the only value here not already
+   a keyword or a token. */
+@keyframes entry {
+	from {
+		opacity: 0;
+		translate: 0 var(--s-1);
+	}
+}
+
+@media not (prefers-reduced-motion: reduce) {
+	.entry {
+		animation: entry var(--d-slow) ease-out;
+		animation-timeline: view();
+		animation-range: entry 0% cover 30%;
+	}
+
+	/* The loading section is the first paint and must not animate in. */
+	[data-section="loading"].entry {
+		animation: none;
+	}
+}
+
+/* Under reduced motion every section is at its final state on first paint. */
+@media (prefers-reduced-motion: reduce) {
+	.entry {
+		opacity: 1;
+		translate: 0 0;
+	}
+}

@@ -56,11 +56,17 @@ export type CartId = string & { readonly [issued]: true }
 
 export type Line = { readonly sku: Sku; readonly qty: number; readonly price: Money }
 
-/** The server's view. A client holds a copy of this, never a second version of it. */
+/**
+ * The server's view. A client holds a copy of this, never a second version of it.
+ *
+ * `terms` states the obligations of the order the lines add up to. It is absent
+ * on an empty cart, because an order with no lines has no date to state.
+ */
 export type Cart = {
 	readonly id: CartId
 	readonly lines: readonly Line[]
 	readonly total: Money
+	readonly terms?: Obligations
 }
 
 /** A destination, and nothing else. There is no field here a card could enter. */

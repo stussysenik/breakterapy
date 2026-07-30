@@ -1,10 +1,11 @@
-// Two refusals a type system cannot make. A vendor import outside the boundary
-// compiles fine; a card-accepting field renders fine. Both are read out of the
-// source text instead.
+// Three refusals a type system cannot make. A vendor import outside the
+// boundary compiles fine; a card-accepting field renders fine; a surface
+// importing an implementation instead of the interface compiles and runs. All
+// three are read out of the source text instead.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
-export const BREACHES = ['vendor', 'card'] as const
+export const BREACHES = ['vendor', 'card', 'impl'] as const
 export type Breach = (typeof BREACHES)[number]
 
 export type Violation = {
@@ -17,11 +18,15 @@ export type Violation = {
 /** Where vendor types are allowed to exist. */
 const BOUNDARY = 'lib/commerce'
 
+/** The one file outside the boundary that may name an implementation. */
+const PICKER = 'lib/backend.ts'
+
 /** The patterns below are text that matches the patterns below. Only this file is exempt. */
 const SELF = 'lib/commerce/boundary.ts'
 
 const VENDOR = /from\s+['"]((?:@shopify\/|shopify-)[^'"]*)['"]/
 const CARD = /\b(card[\s_-]?number|cc[\s_-]?number|cvv|cvc|credit[\s_-]?card)\b/i
+const IMPL = /from\s+['"][^'"]*commerce\/((?:fixture|shopify)[^'"]*)['"]/
 
 const within = (rel: string, dir: string): boolean => rel === dir || rel.startsWith(`${dir}/`)
 
@@ -53,6 +58,11 @@ export const scan = (root: string): readonly Violation[] =>
 				const card = CARD.exec(text)
 				if (card && file !== SELF) {
 					out.push({ file, line, breach: 'card', detail: card[0] })
+				}
+
+				const impl = IMPL.exec(text)
+				if (impl && !within(file, BOUNDARY) && file !== PICKER) {
+					out.push({ file, line, breach: 'impl', detail: impl[1] ?? 'implementation' })
 				}
 
 				return out

@@ -7,8 +7,10 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 
-import { ACTIVITIES } from '../schema/enums.ts'
+import { ACTIVITIES, SEASONS } from '../schema/enums.ts'
+import { opening, seasonOf } from '../schema/season.ts'
 import { RULES } from '../schema/refusal.ts'
+import { GarmentSpec, resolveGarment } from '../schema/garment.ts'
 import { parseDrop } from '../schema/parse.ts'
 import { canon, hash } from '../schema/canon.ts'
 
@@ -73,6 +75,61 @@ test('every activity in the closed enum parses', () => {
 		const result = parse({ ...base, activity })
 		assert.equal(result.ok, true, `activity ${activity} refused`)
 	}
+})
+
+test('a blank resolves with no pattern export, and states what the maker buys', () => {
+	const garment = resolveGarment(GARMENTS, 'hoodie')
+	assert.equal(garment.ok, true, 'a sourced blank has no pattern and must still resolve')
+	if (!garment.ok) return
+
+	assert.equal(garment.value.make, 'blank')
+	assert.ok(!('pattern' in garment.value), 'a blank carries no derived pattern path')
+	if (garment.value.make === 'blank') {
+		assert.equal(garment.value.blank.supplier, 'fixture')
+	}
+})
+
+test('a bottom declares waist, inseam and rise, and refuses a sleeve', () => {
+	const garment = resolveGarment(GARMENTS, 'cargo')
+	assert.equal(garment.ok, true)
+	if (!garment.ok) return
+	assert.equal(garment.value.fit.silhouette, 'bottom')
+
+	// The row is closed for its silhouette: a sleeve on a bottom is refused at the
+	// boundary rather than carried to a surface that would not render it.
+	const spec = JSON.parse(
+		readFileSync(join(GARMENTS, 'cargo', 'spec.json'), 'utf8'),
+	) as { fit: { silhouette: string; rows: readonly Record<string, unknown>[] } }
+	const first = spec.fit.rows[0]
+	assert.ok(first, 'the cargo fixture states no rows')
+
+	const sleeved = GarmentSpec.safeParse({
+		...spec,
+		fit: { ...spec.fit, rows: [{ ...first, sleeve: 200 }, ...spec.fit.rows.slice(1)] },
+	})
+	assert.equal(sleeved.success, false, 'a bottom row carrying a sleeve must be refused')
+})
+
+test('a drop states its season, and the century comes from the window', () => {
+	for (const file of list('clean')) {
+		const result = parse(read('clean', file))
+		assert.equal(result.ok, true, `${file} refused`)
+		if (!result.ok) continue
+
+		// The fixture's own name carries the stamp, so the derivation is compared to
+		// the id rather than to a year restated here.
+		const stamp = file.split('-')[0] ?? ''
+		const season = seasonOf(result.value)
+		assert.equal(season.name, stamp, `${file} derived ${season.name}`)
+		assert.equal(String(season.year).length, 4, `${file} year ${season.year} is not four digits`)
+		assert.equal(String(season.year).slice(2), stamp.slice(2), `${file} year lost the stamp`)
+	}
+})
+
+test('the code set is chronological, so a descending key is newest first', () => {
+	assert.ok(SEASONS.indexOf('ss') < SEASONS.indexOf('aw'), 'aw does not follow ss inside a year')
+	assert.deepEqual([...opening('ss', 2026)], [2026], 'a spring season carries into a second year')
+	assert.deepEqual([...opening('aw', 2026)], [2026, 2027], 'an autumn season does not carry')
 })
 
 test('serialization is key-order independent and round-trips over every clean fixture', () => {

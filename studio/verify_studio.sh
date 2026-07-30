@@ -18,7 +18,7 @@ if ! out=$(pnpm exec tsc --noEmit 2>&1); then
 	exit 1
 fi
 
-if ! out=$(node --test "studio/tests/*.test.ts" 2>&1); then
+if ! out=$(node --test "studio/tests/drop.test.ts" 2>&1); then
 	printf '%s\n' "$out" >&2
 	echo "fixtures do not hold" >&2
 	exit 1

@@ -3,7 +3,7 @@
   "activity": "breaking",
   "garment": "boxytee",
   "art": {
-    "src": "art/catharsis.svg",
+    "src": "art/catharsis.avif",
     "place": { "x": 10, "y": 20, "w": 240, "h": 300 }
   },
   "colourways": ["bone", "ink"],
