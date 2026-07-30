@@ -22,6 +22,8 @@ Chrome and editorial are judged by different standards. Confusing them is the de
 
 Held beside the target class, a screenshot that reads as a Shopify theme has failed, regardless of green gates.
 
+**Displayed means ready.** Anything on a surface is real, wired and working the moment it is seen: a visible control acts, a visible value is true, a visible region operates. No mock state, no dead control, no preview of chrome that does not exist yet. This is the no-roadmap-state rule extended from words to pixels, and it is gated — a control that renders and dispatches nothing fails.
+
 **No raw values, anywhere.** Every size, space, colour and radius resolves through the typed scale (`size: xl`, never `font-size: 48px`). UnoCSS rules are generated from the token source; raw hex and off-lattice px are refused by `lint.sh` and proven by a dirty fixture.
 
 **Responsive is not a breakpoint pass.** Surfaces are authored fluid — the typed scale carries its own clamp ranges, so there is no separate mobile version to forget.
@@ -50,6 +52,8 @@ A spec must be implementable by a model that never saw the originating conversat
 
 Specs are managed by **OpenSpec**: changes in `openspec/changes/`, living specs in `openspec/specs/`. Only user-approved changes may be implemented.
 
+**Standing approval — a change the board already implies is approved on sight.** `DOCS/BREAKTERAPY.mdx` and the wave table are the approval. Open it, spec it, implement it, gate it; the user vetoes after, reading a working thing. Asking which of two required changes to open is the failure mode, not the safeguard — one without the other is not whole, so both get built. Stop only at a genuine fork where proceeding either way wastes the work. A creative outcome is never covered by this: look and feel, garment, art and price still gate on the user's eyes before a spec hardens.
+
 ## Decision Model
 
 - **Claude decides process, user vetoes** — tooling, sequencing, stack mechanics. Every decision one line, with a one-line why and a numeric confidence.
@@ -57,6 +61,8 @@ Specs are managed by **OpenSpec**: changes in `openspec/changes/`, living specs 
 - **Veto is binding**: it flips status to `contested` and reverts dependent artifact text the same turn. "Locked" and "do not reopen" are forbidden unless the user typed the agreement.
 - Recommendation ≠ decision. Only the user promotes to `agreed`.
 - Restate the user's position in their own terms before any counter. One counter-argument maximum per decision, then defer and record both positions.
+- **A ruling retires the work it kills, in the same turn.** Promoting a decision and archiving the changes it contradicts happen together. A gate strict-checks the active change only, so a superseded change rots in the queue with nothing going red — every later session re-reads it, re-counts it, and re-derives why it is not being worked. Retire the contradicted half and keep the surviving half; archiving by cluster throws away live work.
+- **Decide once.** A verdict is written to disk with the date the shell produced, and the next session reads it instead of re-deriving it. Re-asking a settled question costs the user twice — once to answer, once to notice it was already answered.
 
 ## Browser Review Is the User's Instrument
 
@@ -107,6 +113,10 @@ Names are law — as short as possible without losing meaning. Would another per
 ## On Hold
 
 Shelved until conditions change: a device with the software, a paid account that revenue justifies, or the first real maker. Not archived — the work is specified and gated, and unblocking it is one input away. A held change is not reopened; it is picked up where it stopped.
+
+**`next` holds only what an agent can work.** Anything only the user can close is filed by the one **sitting** that closes it, never by the change it came from. The registry is closed: `DEVICE` (software on the user's machine), `REVIEW` (the user's eyes on a served surface), `DECIDE` (a `DECISIONS.md` promotion), `MAKER` (a person or shop outside the tree), `DRAW` (a mark or plate only the user authors). One sitting closes many items — that is the whole reason for the grouping. A user item standing in `next` is a misfiled gate and the board prints it `MISFILED`.
+
+**Nothing sits at 90%.** A change whose every remaining task needs the user's device, signature or hand is **implementation-complete**: archive it and route its proof into the owner's sitting. No agent could ever close it, so leaving it open misreports the build — four changes that read as broken to every session that glances at the board are four changes nobody starts. A label must not read as a blocker it is not: if a status blocks archiving and not implementing, the label says exactly that.
 
 | Change | Why held | Unblocked by |
 |---|---|---|
@@ -168,6 +178,10 @@ Shelved until conditions change: a device with the software, a paid account that
 Conversation history is assumed lost between sessions. **Disk is the only memory** — so the record is machinery, not discipline. A rule the tree does not enforce is a rule the next session will not follow.
 
 - **Derived, never typed.** Task counts in `tasks/state.md` are a rendering of `openspec/changes/*/tasks.md`. `studio/track.ts` writes them, editing any `tasks.md` triggers the rewrite, and the `records` gate refuses a hand-typed number that disagrees with its source. Correcting a count by hand is treating the symptom.
+- **One clock, and it is this machine's.** Every date a record carries is read from the
+  shell — `$(date +%F)`, `$(date "+%Y-%m-%dT%H:%M%z")` — never typed from a model's idea of
+  the time and never in another timezone. A log carrying two timezones is unorderable, which
+  is the one job it has. Nobody guesses the date.
 - **Session start.** `./status.sh` runs on its own and prints the whole horizon — board, ledger counters, the first unblocked task per eligible change, and what the user owes. Nothing needs reading to know what to pick up.
 - **Session end.** The `Stop` hook refuses a silent exit: source newer than `tasks/session.log` blocks until one line is appended; a change standing at `n/n` blocks until it is archived.
 - **Archiving.** `studio/track.ts --archive` archives every change whose tasks are all `[x]` — spec synced into `openspec/specs/`, change moved under `openspec/changes/archive/`. Archived changes stay on the board; completed work is still recorded work.
@@ -236,6 +250,14 @@ instead of from disk.
 - **Scope arriving mid-session goes to disk, not into context.** A new ask during
   implementation becomes a change or a task, and is picked up cold. Absorbing it into the
   running session is how one change became two and thirty tasks — see L7.
+- **Capture before building, and never shed an ask.** The moment an ask arrives it enters
+  the queue — a change, or a task appended to the active one — in the same session, before
+  any implementation. A one-line stub is a valid capture; an unwritten intention is not.
+  Sequencing several asks is the agent's call; dropping one is not. Running out of budget is
+  normal, losing the ask is the defect.
+- **Report against the ask, not against the work.** A session closes by listing each thing
+  the user asked for as done or not done, in their words. A summary that narrates only what
+  was finished hides the gap it exists to surface.
 
 ### Records
 
