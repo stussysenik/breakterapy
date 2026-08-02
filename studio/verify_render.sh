@@ -26,9 +26,16 @@ if ! out=$(node --test "studio/tests/render.test.ts" 2>&1); then
 	exit 1
 fi
 
-echo "$dirty dirty refused, job flat and absolute, boundary held"
+# Blender is resolved from disk by studio/render/blender.ts, never from PATH: a
+# .app bundle puts nothing on PATH, so the PATH check this replaced reported an
+# installed Blender absent for as long as the gate existed.
+if ! out=$(node --test "studio/tests/blender.test.ts" 2>&1); then
+	printf '%s\n' "$out" >&2
+	echo "blender absent, or the pipeline does not hold" >&2
+	exit 1
+fi
 
-command -v blender >/dev/null 2>&1 || { echo "blender absent" >&2; exit 1; }
+echo "$dirty dirty refused, job flat and absolute, boundary held, blender refuses and repeats"
 
-echo "determinism and goldens unwritten" >&2
+echo "no garment mesh, and the job carries no light: no frame of a garment exists" >&2
 exit 1

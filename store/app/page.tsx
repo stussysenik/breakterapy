@@ -12,11 +12,14 @@ import { Rail } from '../ui/rail.tsx'
 
 export const dynamic = 'force-static'
 
-const newest = (): Release | undefined => {
-	const entries = roll()
-	const released = entries.filter((entry) => entry.drop.window.opens <= on())
-	return released.length > 0 ? released[0] : undefined
-}
+/**
+ * The drop this surface is about. Open is the definition the rest of the tree
+ * already holds — `seasons` closes a season when every window has closed, and
+ * `availabilityOf` sells a drop as a pre-order for as long as its window
+ * stands — so a drop is the held one until it closes, not once it opens. The
+ * roll is sorted newest-window-first, so the first match is the newest.
+ */
+const newest = (): Release | undefined => roll().find((entry) => on() <= entry.drop.window.closes)
 
 const Index = () => {
 	const entries = roll()

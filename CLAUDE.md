@@ -22,6 +22,10 @@ Chrome and editorial are judged by different standards. Confusing them is the de
 
 Held beside the target class, a screenshot that reads as a Shopify theme has failed, regardless of green gates.
 
+**A page is read, not scrolled** — D39. The first screen carries the whole proposition: mark, garment, price, window. Scroll is a consequence of there being more to read, never the mechanism a surface relies on to reveal itself — a page whose meaning only arrives through motion was designed as a reel. Typography does the work a hero image does elsewhere, so the type scale *is* the design, and the test is mechanical: a page that still reads with every image absent has passed.
+
+**Space is conserved** — D40. A control's geometry comes from its slot, not from its content. A region reserves its box before the bytes land, so chrome never moves under the cursor as values arrive. Proven by a box dump, never by looking.
+
 **Displayed means ready.** Anything on a surface is real, wired and working the moment it is seen: a visible control acts, a visible value is true, a visible region operates. No mock state, no dead control, no preview of chrome that does not exist yet. This is the no-roadmap-state rule extended from words to pixels, and it is gated — a control that renders and dispatches nothing fails.
 
 **No raw values, anywhere.** Every size, space, colour and radius resolves through the typed scale (`size: xl`, never `font-size: 48px`). UnoCSS rules are generated from the token source; raw hex and off-lattice px are refused by `lint.sh` and proven by a dirty fixture.

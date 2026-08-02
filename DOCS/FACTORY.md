@@ -122,6 +122,11 @@ computes task counts, detects drift, and writes:
 `status.sh` renders both into the board. The `records` gate in `verify.sh` asserts the
 derivation is current and the `Blocked` cell parses.
 
+**A tick lands in the same commit as the work it claims** — D41. Derivation refuses a
+count that disagrees with its source; nothing refuses a tick that disagrees with the
+code, and a correctly derived count over a false tick is the worse failure because the
+board reads green. Ticking is not a separate act performed afterwards.
+
 ## Gates
 
 A gate is a script that exits non-zero, not a sentence that says "done". `verify.sh`
@@ -134,6 +139,26 @@ Two rules that keep gates honest:
   gate before the surface.
 - **Gates print what they did *not* prove.** A green gate with an unproven claim beside
   it is worth more than a green gate that implies more than it tested.
+
+### The queue and the sittings
+
+`state.json` carries two lists and they are not the same kind of thing — D32.
+
+- **`next`** is the work queue: only units an agent can actually close. A session reads
+  it, takes one, and ends. It is never a place to leave a question.
+- **Parked** is what is open to the user, filed by **sitting** — the one occasion that
+  can close it: `DEVICE`, `REVIEW`, `DECIDE`, `MAKER`, `DRAW`. `status.sh` groups them
+  so the user sits down once and clears a column rather than context-switching per
+  change. The registry is closed; a sixth sitting is added by decision, like a script
+  name. A user item found in `next` prints `MISFILED` — the defect is named on the board
+  rather than left to be read as work.
+
+A verdict is written once, with the date the shell produced, and re-read by the next
+session. Re-deriving a settled verdict is how a queue turns into a stream of questions.
+
+**What was NOT proven is the deliverable.** A gate report is not a summary of what
+passed; it is the list of what was not tested, not measured, not reviewed. A green gate
+with an honest unproven list is worth more than a green gate that implies completeness.
 
 **No visual gate is ever self-certified.** The face, the storefront and the garment are
 judged by the user looking at them. An agent may build the surface, serve it, and stop —
@@ -159,6 +184,10 @@ implementation, and the gates are the review.
 - **Breaking first, house-ready.** The activity is the therapy, and it is a field from
   the first commit. Nothing is built for breaking alone; surf, climb and skate join
   without a rewrite.
+- **"It's early" is not a defense.** The bar applies to what exists today. A surface
+  that would embarrass the house beside its target class is not excused by the date.
+- **A page is read, not scrolled.** The type carries the proposition; the image
+  confirms it. A page that stops reading when the images fail has already failed.
 - **Two faces — chrome is dense editorial is lettering.** Held beside Aimé Leon Dore,
   Our Legacy, or SSENSE, a screenshot that reads as a Shopify theme has failed.
 - **One lattice, every space accounted for.** There is no incidental whitespace — a
@@ -178,3 +207,8 @@ implementation, and the gates are the review.
 | A green board that doesn't match reality | `track.ts --check` reads the same state every session; `status.sh` renders it |
 | An agent asserting the face looks right | No visual gate is self-certifiable |
 | Task counts drifting between specs and board | `track.ts --write` derives counts, the `records` gate refuses drift |
+| A correctly derived count sitting over a false tick | A tick lands in the commit that lands the work (D41) |
+| A queue that grows into a stream of questions | `next` holds only agent-workable units; `MISFILED` names the leak |
+| The same verdict re-derived every session | Verdicts written to disk with a date and re-read, never recomputed |
+| Chrome that moves under the cursor as values arrive | Space is conserved (D40) — geometry from the slot, gated by box dump |
+| A storefront that only reads once the imagery lands | A page is read, not scrolled (D39) — type carries the proposition |

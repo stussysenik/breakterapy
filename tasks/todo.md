@@ -30,6 +30,15 @@ nothing, twice.
   a review server runs against the fixtures until a CLO export and an approved
   price land.
 
+## Captured, not started
+
+- **Scholar pass — how apparel stores present a garment.** Read the target class
+  (Aimé Leon Dore, Our Legacy, Veilance, SSENSE) at the mechanism level and write
+  READINGS entries: what lands on the first screen, how many images a PDP carries
+  and at what crop, where price and size sit relative to the garment, and what the
+  type scale actually measures. Spec-impact line feeds D39 and the `onepage`
+  measured shots. Its own session — Scholar is never mixed with a build.
+
 ## Review
 
 Written at the end of the wave, not before.

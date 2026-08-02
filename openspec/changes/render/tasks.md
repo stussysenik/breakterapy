@@ -12,10 +12,23 @@
 
 ## 3. Determinism
 
-- [ ] 3.1 Fix sampling seed, denoiser and timestamp metadata
-- [ ] 3.2 Byte-identity across two runs on one machine
+- [x] 3.1 Fix sampling seed, denoiser and timestamp metadata
+- [x] 3.2 Byte-identity across two runs on one machine
 - [ ] 3.3 Byte-identity across differing thread counts
-- [ ] 3.4 Run hash derived from frame bytes
+- [x] 3.4 Run hash derived from frame bytes
+
+## 3a. Inputs that vanish silently
+
+- [x] 3a.1 Refuse an export carrying no geometry, naming the file
+- [x] 3a.2 Refuse a texture Blender cannot decode, naming the file
+- [ ] 3a.3 Artwork reaches the render in a format Blender decodes — the store's
+      AVIF encode is a projection of that source, not the source. Blocked: the
+      art route and the L10 budget are the store's, so this is a `drop-schema`
+      and `store` amendment, not a render-local change.
+- [ ] 3a.4 The job carries a light rig. `resolveJob` names cameras and materials
+      and no light, so a resolvable job renders a black silhouette. House
+      constant, and a creative surface: the rig is the user's eye before it
+      hardens.
 
 ## 4. Goldens and freshness
 

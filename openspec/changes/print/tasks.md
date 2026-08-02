@@ -32,8 +32,19 @@ do not choose a different one.
 - [x] 1.6 Dirty fixture: a `make: 'pattern'` garment directory with `pattern.dxf` and
       no `model.glb` must be refused naming `model.glb`. Add it to the fixture set the
       `drop` gate walks.
-- [ ] 1.7 Prove by weakening: restore the unconditional `MESH` check and confirm the
+- [x] 1.7 Prove by weakening: restore the unconditional `MESH` check and confirm the
       blank fixtures stop resolving, naming `model.glb`. Revert.
+      **The first shot was false and the fixtures were the reason.** Weakening
+      `absent` to `[SPEC, MESH]` turned 6 of 10 shots red naming
+      `garments/boxytee/ is missing model.glb`, but *a blank resolves with no pattern
+      export* stayed green — it resolves `hoodie`, and `hoodie` declared
+      `make: 'blank'` while still carrying an 84-byte stub `model.glb`. 1.5 deleted
+      those stubs from `boxytee`, `crew` and `nopattern` and missed `hoodie` and
+      `strayblank`, so the one shot that names the rule was the one shot the rule
+      could not fail. Both stubs deleted; the weakening then took the blank shot with
+      it, 7 red. Reverted: 10 pass, and `strayblank` is still refused by `conflict`
+      for its `pattern.dxf`, so removing its mesh changed no verdict. Gate green —
+      `3 clean parse, 16 dirty refused, types closed`. See L19.
 
 ## 2. The blank plate
 

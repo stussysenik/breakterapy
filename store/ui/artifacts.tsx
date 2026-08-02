@@ -2,12 +2,17 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { ROOT, type Release } from '../lib/roll.ts'
-import { Text } from './atoms.tsx'
+import { Region, Text } from './atoms.tsx'
 
-export const Artifacts = ({ roll }: { readonly roll: readonly Release[] }) => {
-	if (roll.length === 0) return null
-
-	return (
+/**
+ * The catalogue is a region, not a bare grid: every card's plate and text sits
+ * under the `artifacts` name the region table declares, so the layout gate
+ * counts it once instead of reading each card as loose. An empty roll still
+ * renders the region — zero cards is the structure with no rows, and an absent
+ * region would read as a surface that lost a section.
+ */
+export const Artifacts = ({ roll }: { readonly roll: readonly Release[] }) => (
+	<Region name="artifacts">
 		<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(288px, 1fr))', gap: 'var(--s-2)' }}>
 			{roll.map((entry) => {
 				const drawn = existsSync(join(ROOT, entry.drop.art.src))
@@ -31,5 +36,5 @@ export const Artifacts = ({ roll }: { readonly roll: readonly Release[] }) => {
 				)
 			})}
 		</div>
-	)
-}
+	</Region>
+)

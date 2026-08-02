@@ -13,25 +13,6 @@
 	navigation: auto;
 }
 
-@keyframes section-in {
-	from {
-		opacity: 0;
-		translate: 0 8px;
-	}
-	to {
-		opacity: 1;
-		translate: 0 0;
-	}
-}
-
-@media not (prefers-reduced-motion: reduce) {
-	[data-section]:not([data-section="loading"]) {
-		animation: section-in linear both;
-		animation-timeline: view();
-		animation-range: entry 0% cover 30%;
-	}
-}
-
 *,
 *::before,
 *::after {
@@ -91,13 +72,16 @@ p {
 }
 
 /* Section entry animation. Scroll-driven via view() timeline — no duration,
-   so the offset is positional and DURATIONS does not apply. The translate
-   offset is space(1) = BASE = 8px, which is the only value here not already
-   a keyword or a token. */
+   so the offset is positional and DURATIONS does not apply.
+
+   Opacity only, and that is the law rather than a taste: space is conserved
+   (D40), so a section's box is its slot. A `translate` on the entry keyframe
+   put every animated section 8px below the one above it for as long as its
+   range had not started, which the fold check reads — correctly — as an
+   undeclared boundary. A section fades into its slot; it never arrives at it. */
 @keyframes entry {
 	from {
 		opacity: 0;
-		translate: 0 var(--s-1);
 	}
 }
 
@@ -118,6 +102,5 @@ p {
 @media (prefers-reduced-motion: reduce) {
 	.entry {
 		opacity: 1;
-		translate: 0 0;
 	}
 }

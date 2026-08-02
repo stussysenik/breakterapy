@@ -42,8 +42,28 @@ def scene():
     current.render.resolution_percentage = 100
     current.render.film_transparent = True
     # A stamp writes the date into the image, which is a hash that changes
-    # every run.
+    # every run. Clearing it stops the burn-in only: the same fields are still
+    # written as PNG text chunks, so two identical renders differed in their
+    # Date and RenderTime while every pixel matched. Each field is cleared.
     current.render.use_stamp = False
+    for field in (
+        "use_stamp_camera",
+        "use_stamp_date",
+        "use_stamp_filename",
+        "use_stamp_frame",
+        "use_stamp_frame_range",
+        "use_stamp_hostname",
+        "use_stamp_labels",
+        "use_stamp_lens",
+        "use_stamp_marker",
+        "use_stamp_memory",
+        "use_stamp_note",
+        "use_stamp_render_time",
+        "use_stamp_scene",
+        "use_stamp_sequencer_strip",
+        "use_stamp_time",
+    ):
+        setattr(current.render, field, False)
 
     current.render.image_settings.file_format = "PNG"
     current.render.image_settings.color_mode = "RGBA"
@@ -59,7 +79,14 @@ def scene():
 
 def mesh():
     bpy.ops.import_scene.gltf(filepath=JOB["mesh"])
-    return [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    bodies = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    # An export carrying no geometry imports without complaint and renders an
+    # empty scene, so the run succeeds and every frame is transparent. The
+    # absence has to be named here; nothing downstream can tell a blank frame
+    # from a garment that is simply not in shot.
+    if not bodies:
+        raise SystemExit("refused: no geometry in " + JOB["mesh"])
+    return bodies
 
 
 def camera(current, spec):
@@ -80,7 +107,13 @@ def camera(current, spec):
 def artwork():
     # One image, reused by every frame. Loading it per frame would make the
     # datablock name depend on frame order.
-    return bpy.data.images.load(JOB["texture"])
+    image = bpy.data.images.load(JOB["texture"])
+    # A format Blender cannot decode still loads: the call returns a datablock
+    # sized 0x0 and raises nothing, so the artwork silently leaves the frame.
+    # Size is the only signal that the bytes were read.
+    if image.size[0] == 0 or image.size[1] == 0:
+        raise SystemExit("refused: unreadable texture " + JOB["texture"])
+    return image
 
 
 def surface(spec, decal, image):
