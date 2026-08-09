@@ -9,7 +9,7 @@ Confidence is Claude's, on the decision as stated. A veto flips status to `conte
 | D2 | Breaking first, house-ready — `activity` is a field from the first commit | agreed | — |
 | D3 | Web + PWA. No React Native, no Expo, no Tauri | proposed | 0.9 |
 | D4 | React + Next.js App Router, deployed on Vercel | proposed | 0.9 |
-| D5 | Shopify Basic behind a `lib/commerce` adapter; Medusa remains a later swap | proposed | 0.8 |
+| D5 | Stripe behind a `lib/commerce` adapter — Checkout Sessions now, Billing and Connect later; Shopify dropped, amended 2026-08-09. Medusa remains a later swap | agreed | — |
 | D6 | A drop is typed data. Renders, catalog, storefront, tech pack and social are projections | proposed | 0.9 |
 | D7 | CLO3D authors garments. The browser is a viewer, never CAD | proposed | 0.9 |
 | D8 | The studio MCP server is the authoring surface; a browser composer is a later skin over the same calls | proposed | 0.75 |

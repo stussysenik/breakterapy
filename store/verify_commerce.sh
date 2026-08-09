@@ -16,7 +16,7 @@ if ! out=$(pnpm exec tsc --noEmit 2>&1); then
 	exit 1
 fi
 
-if ! out=$(node --test "store/tests/commerce.test.ts" 2>&1); then
+if ! out=$(node --test "store/tests/commerce.test.ts" "store/tests/stripe.test.ts" 2>&1); then
 	printf '%s\n' "$out" >&2
 	echo "the seam does not hold" >&2
 	exit 1

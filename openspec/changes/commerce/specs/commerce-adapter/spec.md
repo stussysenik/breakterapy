@@ -5,7 +5,7 @@
 Storefront modules SHALL depend only on the adapter interface. No vendor SDK type SHALL appear in the signature of any module outside `store/lib/commerce/`.
 
 #### Scenario: A vendor type leaks
-- **WHEN** a storefront component imports a Shopify type directly
+- **WHEN** a storefront component imports a Stripe type directly
 - **THEN** the boundary gate fails, naming the file and the imported symbol
 
 ### Requirement: A second implementation proves the seam
@@ -13,7 +13,7 @@ Storefront modules SHALL depend only on the adapter interface. No vendor SDK typ
 The interface SHALL be satisfiable by a second implementation that compiles without modifying any storefront file.
 
 #### Scenario: A fixture adapter is compiled
-- **WHEN** an in-memory fixture adapter is substituted for the Shopify implementation
+- **WHEN** an in-memory fixture adapter is substituted for the Stripe implementation
 - **THEN** the storefront compiles and its tests pass with no storefront file changed
 
 ### Requirement: Catalog projection is one-way

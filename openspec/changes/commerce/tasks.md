@@ -4,14 +4,16 @@
 - [x] 1.2 Domain types owned by this repo; no vendor type in any exported signature
 - [x] 1.3 Boundary gate: no vendor import outside `store/lib/commerce/`
 
-## 2. Shopify implementation
+## 2. Stripe implementation
 
-Held: D5 stands `proposed` and no development store exists, so a client written now
-would hardcode an unpromoted decision and no gate could exercise it.
+D5 AGREED 2026-08-09. The implementation swaps the fixture for Stripe behind
+the same interface; the gates still run the fixture (money law), and the pure
+cart-to-session mapping is gated without an account. Test mode is free and
+needs no development store; live capture stays unproven.
 
-- [ ] 2.1 Storefront API client with generated types confined to the module
-- [ ] 2.2 Cart operations mapped to the interface, server values authoritative
-- [ ] 2.3 Checkout handoff, with no card-accepting field anywhere in the storefront
+- [x] 2.1 `StripeClient` instance and Checkout Session creation, SDK types confined to the module
+- [x] 2.2 Cart mapped to the interface — one Checkout Session per cart, server values authoritative
+- [x] 2.3 Checkout handoff, with no card-accepting field anywhere in the storefront
 
 ## 3. Catalog projection
 
