@@ -8,8 +8,9 @@ import { open, type Shot } from '../ds/measure.ts'
 import { faults } from '../ds/routes.ts'
 import { unbacked, type Surface } from '../ds/regions.ts'
 import { obligationsOf, unstated } from './commerce/obligations.ts'
+import { skuOf } from './commerce/catalog.ts'
 import { over } from './budget.ts'
-import { ROOT, roll } from './roll.ts'
+import { held as heldOf, ROOT, roll } from './roll.ts'
 
 const WIDTH = 1200
 
@@ -54,7 +55,7 @@ const report = async (port: number, base: string): Promise<number> => {
 	}
 	broken.push(...(await manifest(base)))
 
-	const held = roll()[0]
+	const held = heldOf(roll(), on())
 	const session = await open(port)
 	await session.width(WIDTH)
 	await session.cold(true)
@@ -63,13 +64,44 @@ const report = async (port: number, base: string): Promise<number> => {
 	const measured: string[] = []
 	const surfaces: readonly (readonly [Surface, string])[] =
 		held === undefined
-			? [['one', '/']]
+			? [
+					['one', '/'],
+					['seasons', '/seasons'],
+					['artifacts', '/artifacts'],
+					['cart', '/cart'],
+				]
 			: [
 					['one', '/'],
+					['drop', `/${held.drop.id}`],
+					['seasons', '/seasons'],
+					['artifacts', '/artifacts'],
 					['product', `/${held.drop.id}/${held.drop.colourways[0]}`],
+					['cart', '/cart'],
 				]
 
 	const terms = held === undefined ? undefined : obligationsOf(held.drop)
+
+	/**
+	 * The cart is a point of sale only once it holds an order, and the
+	 * obligation law names the surface a buyer is handed to checkout on. A
+	 * fresh visitor's cart is empty and honestly states no terms, so the gate
+	 * seeds a line first: the visit that is weighed is the surface the law
+	 * addresses. The minting visit that runs the setup is never weighed.
+	 */
+	if (held !== undefined) {
+		await session.visit(`${base}/cart`)
+		// The schema refuses an empty array (drop.ts min(1)), so the first
+		// entry cannot be absent; the type does not know that law.
+		const sku = skuOf(held.drop, held.drop.colourways[0]!, held.drop.sizes[0]!)
+		await session.run(
+			`(async () => { ` +
+				`const id = localStorage.getItem('cart.id'); ` +
+				`if (id === null) throw new Error('no cart was minted'); ` +
+				`await fetch('/api/cart', { method: 'POST', headers: { 'content-type': 'application/json' }, ` +
+				`body: JSON.stringify({ op: 'set', id, sku: ${JSON.stringify(sku)}, qty: 1 }) }) ` +
+				`})()`,
+		)
+	}
 
 	let product: Shot | undefined
 	for (const [name, path] of surfaces) {
@@ -85,7 +117,7 @@ const report = async (port: number, base: string): Promise<number> => {
 		}
 	}
 
-	const indexed = await fetch(`${base}/`)
+	const indexed = await fetch(`${base}/seasons`)
 	const shown = groupsOf(await indexed.text())
 	const grouped = expected(on())
 	if (shown.join(', ') !== grouped.join(', ')) {
@@ -150,7 +182,7 @@ const report = async (port: number, base: string): Promise<number> => {
 
 	const stated = terms === undefined ? 'skipped, no release' : 'product states both'
 	console.log(
-		`3 surfaces, ${measured.join(', ')} under budget, obligations ${stated}, offline ${offline}, agent ${legible}, seasons ${shown.length} grouped`,
+		`${measured.length} surfaces, ${measured.join(', ')} under budget, obligations ${stated}, offline ${offline}, agent ${legible}, seasons ${shown.length} grouped`,
 	)
 	return 0
 }

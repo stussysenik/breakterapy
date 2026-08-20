@@ -74,6 +74,13 @@ export type Session = {
 	/** Navigate and read. Weight counts what this navigation pulled. */
 	readonly visit: (url: string) => Promise<{ seen: Seen; weight: number; requests: number }>
 	readonly reload: () => Promise<{ seen: Seen; weight: number; requests: number }>
+	/**
+	 * Run a setup script in the page. Its bytes are not weighed: it runs
+	 * outside the quiet window of any visit, so the next visit resets the
+	 * counters before it navigates. Used to seed the cart so a point of sale
+	 * is measured as one.
+	 */
+	readonly run: (js: string) => Promise<void>
 	readonly close: () => Promise<void>
 }
 
@@ -195,6 +202,16 @@ export const open = async (port: number): Promise<Session> => {
 		},
 		visit: (url) => after(() => send('Page.navigate', { url }, sessionId)),
 		reload: () => after(() => send('Page.reload', {}, sessionId)),
+		run: async (js) => {
+			const evaluated = (await send(
+				'Runtime.evaluate',
+				{ expression: js, awaitPromise: true },
+				sessionId,
+			)) as { exceptionDetails?: { text: string } }
+			if (evaluated.exceptionDetails !== undefined) {
+				throw new Error(`setup script failed: ${evaluated.exceptionDetails.text}`)
+			}
+		},
 		close: async () => {
 			await send('Target.closeTarget', { targetId })
 			ws.close()

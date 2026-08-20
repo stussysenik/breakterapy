@@ -48,17 +48,7 @@ if [ -z "$chrome" ]; then
 fi
 [ -n "$chrome" ] || { echo "no chromium found; no surface can be measured" >&2; exit 1; }
 
-if [ -z "$(ls drops/*.json 2>/dev/null)" ]; then
-	# One named drop, not the schema gate's whole clean set. That set grows with the
-	# schema — a fixture added to prove a blank parses would otherwise build two more
-	# surfaces here and move a request budget that has nothing to do with it.
-	seed=${TMPDIR:-/tmp/}breakterapy-drops
-	rm -rf "$seed" && mkdir -p "$seed" || exit 1
-	cp studio/tests/fixtures/clean/aw26-catharsis.json "$seed/" || exit 1
-	DROPS=$seed
-	GARMENTS=studio/tests/fixtures/garments
-	export DROPS GARMENTS
-fi
+
 
 # The graph and the feed carry absolute URLs. The build bakes them, and the
 # freshness check recomputes the feed in this same environment, so both sides

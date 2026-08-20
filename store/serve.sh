@@ -8,12 +8,7 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 
-if [ -z "$(ls drops/*.json 2>/dev/null)" ]; then
-	DROPS=studio/tests/fixtures/clean
-	GARMENTS=studio/tests/fixtures/garments
-	export DROPS GARMENTS
-	echo "roll: fixtures, drops/ empty"
-fi
+
 
 pnpm exec tsc store/sw.ts --ignoreConfig --outDir store/public \
 	--target es2022 --module esnext --moduleResolution bundler \

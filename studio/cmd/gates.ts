@@ -5,14 +5,17 @@
 // A gate returns a Report instead of throwing, because `drop.gate` must run all
 // of them and `drop.publish` must name every one that failed. A gate that threw
 // would report only the first.
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
 
 import type { Drop } from '../schema/drop.ts'
 import type { Garment } from '../schema/garment.ts'
 import { garmentOf, parseDrop } from '../schema/parse.ts'
-import { resolveJob } from '../render/job.ts'
+import { fresh } from '../mockup/fresh.ts'
+import { resolveComposite } from '../mockup/job.ts'
+import { route } from '../mockup/route.ts'
+import { renderJobOrRefuse } from '../render/job.ts'
 import { type Ctx, type Report, failed, passed } from './command.ts'
 
 /**
@@ -61,7 +64,7 @@ export const parseGate = (ctx: Ctx, id: string): { report: Report; drop?: Drop }
 		return { report: failed('parse', `drops/${id}.json is not JSON`) }
 	}
 
-	const parsed = parseDrop(input, { garments: garmentsDir(ctx) })
+	const parsed = parseDrop(input, { garments: garmentsDir(ctx), root: ctx.root })
 	if (!parsed.ok) {
 		return {
 			report: failed('parse', parsed.refusals.map((r) => `${r.path} ${r.rule}`).join(', ')),
@@ -72,7 +75,7 @@ export const parseGate = (ctx: Ctx, id: string): { report: Report; drop?: Drop }
 
 /** The garment the drop names is a complete CLO export. */
 export const garmentGate = (ctx: Ctx, drop: Drop): { report: Report; garment?: Garment } => {
-	const resolved = garmentOf(drop, { garments: garmentsDir(ctx) })
+	const resolved = garmentOf(drop, { garments: garmentsDir(ctx), root: ctx.root })
 	if (!resolved.ok) {
 		return { report: failed('garment', resolved.refusals.map((r) => r.detail).join(', ')) }
 	}
@@ -100,29 +103,48 @@ export const quoteGate = (ctx: Ctx, drop: Drop): Report => {
 }
 
 /**
- * Every frame the job names exists and is newer than both inputs that compose
- * it. A frame older than its artwork or its mesh is stale, and stale counts as
- * absent — the alternative is publishing an image of a previous drop.
+ * Every still the drop's imaging route names exists and is newer than every
+ * input that composes it. A frame older than its artwork or its mesh is stale,
+ * and stale counts as absent — the alternative is publishing an image of a
+ * previous drop. The route decides which job set to check; this gate never
+ * reads `make` to choose one.
  */
-export const framesGate = (ctx: Ctx, drop: Drop, garment: Garment): Report => {
-	if (garment.make !== 'pattern') return passed('frames', 'blank has no render frames')
-	const job = resolveJob(drop, garment, { root: ctx.root, out: framesDir(ctx) })
-	const inputs = [job.texture, job.mesh].filter((path) => existsSync(path))
-	const newest = inputs.reduce((at, path) => Math.max(at, statSync(path).mtimeMs), 0)
+export const framesGate = async (ctx: Ctx, drop: Drop, garment: Garment): Promise<Report> => {
+	if (route(garment) === 'composite') {
+		const jobs = await resolveComposite(
+			drop,
+			garment as Extract<Garment, { make: 'blank' }>,
+			{ root: ctx.root, out: framesDir(ctx) },
+		)
+		if (!jobs.ok) {
+			return failed('frames', `blank stills unresolved: ${jobs.refusals.map((r) => r.detail).join('; ')}`)
+		}
 
-	const absent = job.frames.filter((frame) => !existsSync(frame.out)).map((frame) => frame.name)
-	const stale = job.frames
-		.filter((frame) => existsSync(frame.out) && statSync(frame.out).mtimeMs < newest)
-		.map((frame) => frame.name)
+		const faults: string[] = []
+		for (const job of jobs.value) {
+			const name = job.out.split('/').pop() ?? job.out
+			const state = fresh([job.plate, job.img], [job.out])
+			if (state.absent.length > 0) faults.push(`unimaged: ${name}`)
+			if (state.stale.length > 0) faults.push(`stale: ${name}`)
+		}
+		return faults.length > 0
+			? failed('frames', faults.join('; '))
+			: passed('frames', `${jobs.value.length} stills fresh`)
+	}
+
+	const job = renderJobOrRefuse(drop, garment, { root: ctx.root, out: framesDir(ctx) })
+	if (!job.ok) return failed('frames', job.reason)
+
+	const state = fresh([job.job.texture, job.job.mesh], job.job.frames.map((frame) => frame.out))
 
 	const faults = [
-		absent.length > 0 ? `unrendered: ${absent.join(', ')}` : '',
-		stale.length > 0 ? `stale: ${stale.join(', ')}` : '',
+		state.absent.length > 0 ? `unrendered: ${state.absent.join(', ')}` : '',
+		state.stale.length > 0 ? `stale: ${state.stale.join(', ')}` : '',
 	].filter((line) => line !== '')
 
 	return faults.length > 0
 		? failed('frames', faults.join('; '))
-		: passed('frames', `${job.frames.length} frames fresh`)
+		: passed('frames', `${job.job.frames.length} frames fresh`)
 }
 
 /**
@@ -130,7 +152,7 @@ export const framesGate = (ctx: Ctx, drop: Drop, garment: Garment): Report => {
  * has nothing to run against. A parse failure makes the garment gate
  * unanswerable; it is reported as not run rather than as passing.
  */
-export const runGates = (ctx: Ctx, id: string): readonly Report[] => {
+export const runGates = async (ctx: Ctx, id: string): Promise<readonly Report[]> => {
 	const parse = parseGate(ctx, id)
 	if (!parse.drop) return [parse.report]
 
@@ -138,15 +160,17 @@ export const runGates = (ctx: Ctx, id: string): readonly Report[] => {
 	const quote = quoteGate(ctx, parse.drop)
 	if (!garment.garment) return [parse.report, garment.report, quote]
 
-	return [parse.report, garment.report, quote, framesGate(ctx, parse.drop, garment.garment)]
+	return [parse.report, garment.report, quote, await framesGate(ctx, parse.drop, garment.garment)]
 }
 
 /** Resolve a drop and its garment for a command that needs both. */
-export const resolveDrop = (
+export const resolveDrop = async (
 	ctx: Ctx,
 	id: string,
-): { readonly ok: true; readonly drop: Drop; readonly garment: Garment; readonly report: readonly Report[] }
-	| { readonly ok: false; readonly report: readonly Report[] } => {
+): Promise<
+	| { readonly ok: true; readonly drop: Drop; readonly garment: Garment; readonly report: readonly Report[] }
+	| { readonly ok: false; readonly report: readonly Report[] }
+> => {
 	const parse = parseGate(ctx, id)
 	if (!parse.drop) return { ok: false, report: [parse.report] }
 

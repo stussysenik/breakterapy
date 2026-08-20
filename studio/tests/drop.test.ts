@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
+import sharp from 'sharp'
 
 import { ACTIVITIES, SEASONS } from '../schema/enums.ts'
 import { opening, seasonOf } from '../schema/season.ts'
@@ -13,6 +14,7 @@ import { RULES } from '../schema/refusal.ts'
 import { GarmentSpec, resolveGarment } from '../schema/garment.ts'
 import { parseDrop } from '../schema/parse.ts'
 import { canon, hash } from '../schema/canon.ts'
+import { avifSize } from '../schema/avif.ts'
 
 const FIXTURES = fileURLToPath(new URL('./fixtures/', import.meta.url))
 const GARMENTS = join(FIXTURES, 'garments')
@@ -25,7 +27,8 @@ const list = (dir: string): readonly string[] =>
 const read = (dir: string, file: string): unknown =>
 	JSON.parse(readFileSync(join(FIXTURES, dir, file), 'utf8'))
 
-const parse = (input: unknown) => parseDrop(input, { garments: GARMENTS })
+const ROOT = fileURLToPath(new URL('../../', import.meta.url))
+const parse = (input: unknown) => parseDrop(input, { garments: GARMENTS, root: ROOT })
 
 // dirty/make.shipBy--lead.json -> { path: 'make.shipBy', rule: 'lead' }
 const expectation = (file: string) => {
@@ -66,6 +69,34 @@ test('every rule the parser can emit ships a dirty fixture', () => {
 	const covered = new Set(list('dirty').map((f) => expectation(f).rule))
 	const uncovered = RULES.filter((r) => !covered.has(r))
 	assert.deepEqual(uncovered, [], `rules with no dirty fixture: ${uncovered.join(', ')}`)
+})
+
+test('the container walk reports the same pixels as a decoder, on every fixture the tree holds', async () => {
+	// Two routes to one number: the schema reads the container, sharp decodes
+	// the image. A walk that drifted from reality would disagree with a decoder
+	// that has no opinion of this repository.
+	const avifs: string[] = []
+	const walk = (dir: string): void => {
+		for (const entry of readdirSync(dir, { withFileTypes: true })) {
+			const path = join(dir, entry.name)
+			if (entry.isDirectory()) walk(path)
+			else if (entry.name.endsWith('.avif')) avifs.push(path)
+		}
+	}
+	walk(GARMENTS)
+	walk(join(ROOT, 'art'))
+
+	assert.ok(avifs.length > 0, 'no avif fixtures found')
+	for (const path of avifs) {
+		const bytes = readFileSync(path)
+		const read = avifSize(bytes)
+		const decoded = await sharp(bytes).metadata()
+		assert.ok(read, `${path} reads no pixels from the container`)
+		if (decoded.width === undefined || decoded.height === undefined) {
+			throw new Error(`${path} decodes no pixels`)
+		}
+		assert.deepEqual(read, [decoded.width, decoded.height], `${path} disagrees with a decoder`)
+	}
 })
 
 test('every activity in the closed enum parses', () => {

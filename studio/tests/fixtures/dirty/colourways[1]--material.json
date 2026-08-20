@@ -4,6 +4,7 @@
   "garment": "crew",
   "art": {
     "src": "art/catharsis.svg",
+    "master": "art/catharsis-master.avif",
     "place": { "x": 10, "y": 20, "w": 200, "h": 250 }
   },
   "colourways": ["bone", "ink"],

@@ -9,8 +9,10 @@
 // Paths inside a bundle are repository-relative. An absolute path would make the
 // bytes machine-dependent, and byte-identity is what lets a maker trust a
 // resend.
+import { existsSync, readFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
+import { avifSize } from '../schema/avif.ts'
 import { canonical, digest } from '../schema/canon.ts'
 import type { Drop } from '../schema/drop.ts'
 import type { Colourway, Size } from '../schema/enums.ts'
@@ -57,6 +59,12 @@ export type Bundle = Making & {
 	readonly quantities: readonly Quantity[]
 	readonly shipBy: Sourced<string>
 	readonly terms: Sourced<Quote>
+	/**
+	 * The print file and the exposure it clears at the placement width. `dpi`
+	 * derives from the master's own pixels, so it is sourced from the file, not
+	 * re-typed — the screen encode never enters a bundle.
+	 */
+	readonly art: { readonly master: Sourced<string>; readonly dpi: Sourced<number> }
 }
 
 /** What the bundle is checked against. Composition and provenance read this one object. */
@@ -66,6 +74,8 @@ export type Sources = {
 	readonly garment: Garment
 	readonly orders: readonly Order[]
 	readonly quote: Quote
+	/** The root drop paths are written relative to; the master's pixels read here. */
+	readonly root: string
 }
 
 /** Everything bundle production can refuse for. Each has a fixture that fires it. */
@@ -140,6 +150,16 @@ export const resolveBundle = (
 		)
 	}
 
+	// The parse boundary measured the master once; the bundle's dpi is cut from
+	// that same file's pixels. A master that vanished between parse and pack is
+	// a bundle no maker could print from, so packing refuses by name.
+	const master = existsSync(join(root, drop.art.master))
+		? avifSize(readFileSync(join(root, drop.art.master)))
+		: undefined
+	if (master === undefined) {
+		faults.push(fault('art', 'artifact', `${drop.art.master} resolves to no pixel dimensions`))
+	}
+
 	if (faults.length > 0 || !quote) return { ok: false, faults }
 
 	const sources: Sources = {
@@ -150,6 +170,7 @@ export const resolveBundle = (
 				: garment,
 		orders: record,
 		quote,
+		root,
 	}
 
 	// Read back off `sources` rather than off `garment`, so the path the bundle
@@ -173,6 +194,15 @@ export const resolveBundle = (
 			quantities,
 			shipBy: { value: drop.make.shipBy, from: 'drop.make.shipBy' },
 			terms: { value: quote, from: 'quote' },
+			art: {
+				master: { value: drop.art.master, from: 'drop.art.master' },
+				dpi: {
+					// The fault above returned unless the master measured; the non-null
+					// read is the invariant the early return already enforced.
+					value: Math.round((master![0] / (drop.art.place.w / 25.4)) * 10) / 10,
+					from: 'drop.art.master',
+				},
+			},
 		},
 	}
 }

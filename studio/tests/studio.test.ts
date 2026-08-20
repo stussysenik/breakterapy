@@ -23,6 +23,7 @@ import type { Garment } from '../schema/garment.ts'
 import { resolveJob } from '../render/job.ts'
 
 const FIXTURES = fileURLToPath(new URL('./fixtures/', import.meta.url))
+const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const DIRTY = fileURLToPath(new URL('./dirty/cmd/', import.meta.url))
 const CMD = fileURLToPath(new URL('../cmd/', import.meta.url))
 const MCP = fileURLToPath(new URL('../mcp/', import.meta.url))
@@ -41,6 +42,9 @@ const tree = (): Ctx => {
 	cpSync(join(FIXTURES, 'garments'), join(root, 'garments'), { recursive: true })
 	mkdirSync(join(root, 'drops'), { recursive: true })
 	cpSync(join(FIXTURES, 'clean', `${DROP}.json`), join(root, 'drops', `${DROP}.json`))
+	// The print master the fixture drop's parse measures, under this tree's root.
+	mkdirSync(join(root, 'art'), { recursive: true })
+	cpSync(join(ROOT, 'art', 'catharsis-master.avif'), join(root, 'art', 'catharsis-master.avif'))
 	writeFileSync(join(root, QUOTES), JSON.stringify([QUOTE]))
 	return { root }
 }
@@ -52,8 +56,8 @@ const command = (name: CommandName): Command => {
 }
 
 /** Put a file where every frame the job names is expected. Freshness, not content, is what the gate reads. */
-const render = (ctx: Ctx): void => {
-	const resolved = resolveDrop(ctx, DROP)
+const render = async (ctx: Ctx): Promise<void> => {
+	const resolved = await resolveDrop(ctx, DROP)
 	assert.equal(resolved.ok, true, 'the tree no longer resolves')
 	if (!resolved.ok) return
 
@@ -82,11 +86,11 @@ test('every command is on both surfaces with identical arguments', () => {
 	}
 })
 
-test('a command called through either door reports the same lines', () => {
+test('a command called through either door reports the same lines', async () => {
 	const ctx = tree()
 
-	const cli = run(['drop.gate', '--drop', DROP], ctx)
-	const mcp = call({ name: toolName('drop.gate'), arguments: { drop: DROP } }, ctx) as {
+	const cli = await run(['drop.gate', '--drop', DROP], ctx)
+	const mcp = await call({ name: toolName('drop.gate'), arguments: { drop: DROP } }, ctx) as {
 		readonly content: readonly { readonly text: string }[]
 	}
 
@@ -94,7 +98,7 @@ test('a command called through either door reports the same lines', () => {
 	assert.match(cli.out, /gates/)
 })
 
-test('the CLI coerces by the declared type and refuses an undeclared flag', () => {
+test('the CLI coerces by the declared type and refuses an undeclared flag', async () => {
 	const ctx = tree()
 	const parsed = flags(command('maker.quote'), [
 		'--maker', 'atelier', '--unitCost', '2600', '--moq', '40', '--leadDays', '30',
@@ -103,11 +107,11 @@ test('the CLI coerces by the declared type and refuses an undeclared flag', () =
 	assert.equal(parsed.ok, true)
 	if (parsed.ok) assert.deepEqual(parsed.args, { maker: 'atelier', unitCost: 2600, moq: 40, leadDays: 30 })
 
-	const undeclared = run(['maker.quote', '--maker', 'atelier', '--unitCost', '2600', '--moq', '40', '--leadDays', '30', '--now', 'true'], ctx)
+	const undeclared = await run(['maker.quote', '--maker', 'atelier', '--unitCost', '2600', '--moq', '40', '--leadDays', '30', '--now', 'true'], ctx)
 	assert.equal(undeclared.code, 1)
 	assert.match(undeclared.out, /now/)
 
-	const unknown = run(['drop.sell'], ctx)
+	const unknown = await run(['drop.sell'], ctx)
 	assert.equal(unknown.code, 2)
 	assert.match(unknown.out, /no verb drop\.sell/)
 })
@@ -139,9 +143,9 @@ test('every breach has a dirty fixture that fires it', () => {
 	assert.deepEqual([...fired].sort(), [...BREACHES].sort())
 })
 
-test('an argument that does not parse refuses before any effect', () => {
+test('an argument that does not parse refuses before any effect', async () => {
 	const ctx = tree()
-	const result = command('drop.create').run({ file: join(FIXTURES, 'clean', `${DROP}.json`), now: true }, ctx)
+	const result = await command('drop.create').run({ file: join(FIXTURES, 'clean', `${DROP}.json`), now: true }, ctx)
 
 	assert.equal(result.ok, false)
 	if (result.ok) return
@@ -151,11 +155,11 @@ test('an argument that does not parse refuses before any effect', () => {
 
 // --- Requirement: publication refuses on any failing gate -------------------
 
-test('publication proceeds once every gate passes', () => {
+test('publication proceeds once every gate passes', async () => {
 	const ctx = tree()
-	render(ctx)
+	await render(ctx)
 
-	const result = command('drop.publish').run({ drop: DROP }, ctx)
+	const result = await command('drop.publish').run({ drop: DROP }, ctx)
 	assert.equal(result.ok, true, result.ok ? '' : result.report.map((r) => `${r.gate}: ${r.detail}`).join('; '))
 	if (!result.ok) return
 
@@ -163,10 +167,10 @@ test('publication proceeds once every gate passes', () => {
 	assert.ok(result.report.every((r) => r.ok))
 })
 
-test('publication refuses while a colourway is unrendered, naming the gate and the colourway', () => {
+test('publication refuses while a colourway is unrendered, naming the gate and the colourway', async () => {
 	const ctx = tree()
-	render(ctx)
-	const resolved = resolveDrop(ctx, DROP)
+	await render(ctx)
+	const resolved = await resolveDrop(ctx, DROP)
 	assert.equal(resolved.ok, true)
 	if (!resolved.ok) return
 
@@ -175,7 +179,7 @@ test('publication refuses while a colourway is unrendered, naming the gate and t
 	const job = resolveJob(resolved.drop, garment, { root: ctx.root, out: join(ctx.root, 'bin/render') })
 	for (const frame of job.frames.filter((f) => f.name.startsWith('ink-'))) rmSync(frame.out)
 
-	const result = command('drop.publish').run({ drop: DROP }, ctx)
+	const result = await command('drop.publish').run({ drop: DROP }, ctx)
 	assert.equal(result.ok, false, 'publication proceeded with a colourway unrendered')
 	if (result.ok) return
 
@@ -187,12 +191,12 @@ test('publication refuses while a colourway is unrendered, naming the gate and t
 	assert.equal(existsSync(join(ctx.root, 'bin/publish', `${DROP}.json`)), false, 'refused publication still wrote')
 })
 
-test('publication refuses while the maker terms are unquoted', () => {
+test('publication refuses while the maker terms are unquoted', async () => {
 	const ctx = tree()
-	render(ctx)
+	await render(ctx)
 	rmSync(join(ctx.root, QUOTES))
 
-	const result = command('drop.publish').run({ drop: DROP }, ctx)
+	const result = await command('drop.publish').run({ drop: DROP }, ctx)
 	assert.equal(result.ok, false)
 	if (result.ok) return
 
@@ -202,12 +206,12 @@ test('publication refuses while the maker terms are unquoted', () => {
 	assert.equal(existsSync(join(ctx.root, 'bin/publish', `${DROP}.json`)), false)
 })
 
-test('a drifted make block is named field by field', () => {
+test('a drifted make block is named field by field', async () => {
 	const ctx = tree()
-	render(ctx)
+	await render(ctx)
 	writeFileSync(join(ctx.root, QUOTES), JSON.stringify([{ ...QUOTE, unitCost: 2700 }]))
 
-	const result = command('drop.publish').run({ drop: DROP }, ctx)
+	const result = await command('drop.publish').run({ drop: DROP }, ctx)
 	assert.equal(result.ok, false)
 	if (result.ok) return
 
@@ -239,11 +243,11 @@ test('a command may not write outside its bounds', () => {
 
 // --- Requirement: maker quotation records rather than decides ---------------
 
-test('a recorded quote replaces the maker’s terms and marks no selection', () => {
+test('a recorded quote replaces the maker’s terms and marks no selection', async () => {
 	const ctx = tree()
 
 	for (const unitCost of [2600, 2700]) {
-		const result = command('maker.quote').run({ maker: 'atelier', unitCost, moq: 40, leadDays: 30 }, ctx)
+		const result = await command('maker.quote').run({ maker: 'atelier', unitCost, moq: 40, leadDays: 30 }, ctx)
 		assert.equal(result.ok, true)
 	}
 

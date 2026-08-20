@@ -30,7 +30,7 @@ const CLEAN = join(STUDIO, 'clean/aw26-catharsis.json')
 const parse = (mutate: (input: Record<string, unknown>) => void = () => {}): Drop => {
 	const input = JSON.parse(readFileSync(CLEAN, 'utf8')) as Record<string, unknown>
 	mutate(input)
-	const parsed = parseDrop(input, { garments: join(STUDIO, 'garments') })
+	const parsed = parseDrop(input, { garments: join(STUDIO, 'garments'), root: ROOT })
 	assert.equal(parsed.ok, true, 'the clean drop no longer parses')
 	if (!parsed.ok) throw new Error('unreachable')
 	return parsed.value
@@ -167,6 +167,7 @@ const shot = (strings: readonly SeenString[]): Shot => ({
 		width: 1200,
 		regions: [],
 		sections: [],
+		nav: { pages: [], current: [] },
 		scroll: { mode: 'on', html: 'visible', body: 'visible' },
 		ranks: [],
 		strings: [...strings],

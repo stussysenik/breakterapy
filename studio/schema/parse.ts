@@ -1,9 +1,13 @@
 // The only door. Unknown input becomes a Drop or a list of refusals, and the
 // brand is applied nowhere else — so no projection can be reached by input that
 // did not pass through here.
+import { existsSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import type { $ZodIssue } from 'zod/v4/core'
 
-import { DropShape, type Drop } from './drop.ts'
+import { avifSize } from './avif.ts'
+import { DropShape, type Drop, type DropShape as Shape } from './drop.ts'
+import { DPI_FLOOR } from './enums.ts'
 import { resolveGarment, type Garment } from './garment.ts'
 import { crossFieldRefusals } from './refuse.ts'
 import { type Parsed, type Refusal, type Rule, accept, refuse, pathOf } from './refusal.ts'
@@ -11,6 +15,8 @@ import { type Parsed, type Refusal, type Rule, accept, refuse, pathOf } from './
 export type ParseOptions = {
 	/** Directory holding one subdirectory per garment. */
 	readonly garments: string
+	/** Repository root: a drop's paths are written relative to it. */
+	readonly root: string
 }
 
 const valueAt = (input: unknown, path: readonly PropertyKey[]): unknown =>
@@ -63,7 +69,49 @@ export const parseDrop = (input: unknown, options: ParseOptions): Parsed<Drop> =
 	const crossField = crossFieldRefusals(shape.data, garment.value)
 	if (crossField.length > 0) return refuse(crossField)
 
+	const print = masterRefusals(shape.data, options.root)
+	if (print.length > 0) return refuse(print)
+
 	return accept(shape.data as Drop)
+}
+
+/**
+ * The print master is not a field to be trusted but a file to be measured. A
+ * master that names the screen encode is the same artifact twice; one that
+ * resolves to fewer pixels than the floor needs at the placement width cannot
+ * be what the maker is asked to print from.
+ */
+const masterRefusals = (drop: Shape, root: string): readonly Refusal[] => {
+	const out: Refusal[] = []
+	if (drop.art.master === drop.art.src) {
+		out.push({
+			path: 'art.master',
+			rule: 'conflict',
+			detail: `src and master name the same file: ${drop.art.src} — a file sized to a page ceiling cannot clear a print floor`,
+		})
+		return out
+	}
+
+	const path = resolve(root, drop.art.master)
+	const size = existsSync(path) ? avifSize(readFileSync(path)) : undefined
+	if (size === undefined) {
+		out.push({
+			path: 'art.master',
+			rule: 'resolution',
+			detail: `${drop.art.master} resolves to no pixel dimensions`,
+		})
+		return out
+	}
+
+	const dpi = size[0] / (drop.art.place.w / 25.4)
+	if (dpi < DPI_FLOOR) {
+		out.push({
+			path: 'art.master',
+			rule: 'resolution',
+			detail: `${drop.art.master} is ${size[0]}px wide at a ${drop.art.place.w}mm placement: ${dpi.toFixed(1)}dpi, below the ${DPI_FLOOR}dpi floor`,
+		})
+	}
+	return out
 }
 
 /** The garment a parsed drop names. Reachable only with a Drop in hand. */

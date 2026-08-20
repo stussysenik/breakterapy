@@ -91,9 +91,9 @@ Semver by commit type. A version number states what the tree can do, not how muc
 
 | Moment | Direction | Amount |
 |---|---|---|
-| now → 2026-09-15 | out | €0 — dev store, CLO trial, Vercel free tier |
+| now → 2026-09-15 | out | €0 — Stripe test mode, CLO trial, Vercel free tier |
 | 2026-09-15, first pre-order | **in** | pre-order funds the run |
-| same day | out | ~€37/mo Shopify Basic |
+| same day | out | Stripe % fees, no monthly |
 | window clears MOQ | out | maker deposit |
 
 The customer pays before production. That is the model, not a cash-flow trick.
@@ -103,7 +103,7 @@ The customer pays before production. That is the model, not a cash-flow trick.
 | # | Question | Blocks |
 |---|---|---|
 | Q1 | Czech eligibility for Agentic Storefronts | launch geography |
-| Q2 | Shopify Payments in Czechia | unit economics |
+| Q2 | Stripe processing in Czechia | unit economics |
 | Q3 | Named maker | **the ship date** |
 
 Q1 and Q2 move the numbers. Q3 moves the calendar.

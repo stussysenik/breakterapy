@@ -1,31 +1,40 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 
-import { SECTIONS, position, type SectionName } from '../ds/sections.ts'
+import { NAV, type PageName } from '../ds/sections.ts'
 import { count } from '../lib/bag.ts'
 import { Region, Text } from './atoms.tsx'
+import { useEffect, useState } from 'react'
 
-const LABELS: Record<SectionName, string> = {
-	loading: 'Intro',
-	mark: 'Mark',
+const LABELS: Record<PageName, string> = {
 	drop: 'Drop',
-	roll: 'Seasons',
+	seasons: 'Seasons',
 	artifacts: 'Artifacts',
 }
 
-const GLYPHS: Record<SectionName, string> = {
-	loading: '○',
-	mark: '◈',
+const GLYPHS: Record<PageName, string> = {
 	drop: '◆',
-	roll: '◉',
+	seasons: '◉',
 	artifacts: '◇',
 }
 
-export const Rail = () => {
+/**
+ * The page the pathname names, when it names one. The landing names none — the
+ * mark links home, so the landing is not a row.
+ */
+const pageOf = (pathname: string): PageName | undefined => {
+	if (pathname === '/' || pathname === '') return undefined
+	if (pathname.startsWith('/seasons')) return 'seasons'
+	if (pathname.startsWith('/artifacts')) return 'artifacts'
+	return 'drop'
+}
+
+export const Rail = ({ held }: { readonly held?: string | undefined }) => {
 	const [lines, setLines] = useState(0)
 	const [live, setLive] = useState(true)
-	const [current, setCurrent] = useState<SectionName>(SECTIONS[0])
+	const pathname = usePathname()
+	const current = pageOf(pathname)
 
 	useEffect(() => {
 		setLive(navigator.onLine)
@@ -38,25 +47,6 @@ export const Rail = () => {
 			removeEventListener('online', online)
 			removeEventListener('offline', offline)
 		}
-	}, [])
-
-	useEffect(() => {
-		const targets = document.querySelectorAll('[data-section]')
-		const obs = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) {
-						const name = entry.target.getAttribute('data-section')
-						if (name !== null && (SECTIONS as readonly string[]).includes(name)) {
-							setCurrent(name as SectionName)
-						}
-					}
-				}
-			},
-			{ threshold: 0.5 },
-		)
-		for (const target of targets) obs.observe(target)
-		return () => obs.disconnect()
 	}, [])
 
 	return (
@@ -75,10 +65,15 @@ export const Rail = () => {
 			className="col"
 		>
 			<div className="col g-0 py-2 px-1" style={{ flex: 1 }}>
-				{SECTIONS.map((name) => (
+				<a href="/" className="row g-1 h-3 px-1 r-2" aria-label="home">
+					<Text rank="micro">◈</Text>
+				</a>
+				{NAV.map((name) => (
 					<a
 						key={name}
-						href={`#${name}`}
+						href={name === 'drop' ? `/${held ?? ''}` : `/${name}`}
+						data-nav={name}
+						data-position={NAV.indexOf(name)}
 						aria-current={current === name ? 'true' : undefined}
 						className="row g-1 h-3 px-1 r-2"
 						style={

@@ -12,7 +12,7 @@ const shape = {
 	id: 'aw26-catharsis',
 	activity: 'breaking',
 	garment: 'boxytee',
-	art: { src: 'art/catharsis.svg', place: { x: 10, y: 20, w: 240, h: 300 } },
+	art: { src: 'art/catharsis.svg', master: 'art/catharsis-master.avif', place: { x: 10, y: 20, w: 240, h: 300 } },
 	colourways: ['bone', 'ink'],
 	sizes: ['s', 'm', 'l', 'xl'],
 	price: { amount: 8900, currency: 'eur' },

@@ -32,6 +32,7 @@ import { pack } from '../techpack/pack.ts'
 
 const FIXTURES = fileURLToPath(new URL('./fixtures/', import.meta.url))
 const DIRTY = fileURLToPath(new URL('./dirty/pack/', import.meta.url))
+const REPO = fileURLToPath(new URL('../../', import.meta.url))
 
 const DROP = 'aw26-catharsis'
 
@@ -52,6 +53,9 @@ const tree = (): string => {
 	cpSync(join(FIXTURES, 'garments'), join(root, 'garments'), { recursive: true })
 	mkdirSync(join(root, 'drops'), { recursive: true })
 	cpSync(join(FIXTURES, 'clean', `${DROP}.json`), join(root, 'drops', `${DROP}.json`))
+	// The print master a drop's parse measures, resolved under this tree's root.
+	mkdirSync(join(root, 'art'), { recursive: true })
+	cpSync(join(REPO, 'art', 'catharsis-master.avif'), join(root, 'art', 'catharsis-master.avif'))
 	cpSync(join(FIXTURES, 'orders.json'), join(root, ORDERS))
 	cpSync(join(FIXTURES, 'makers.json'), join(root, QUOTES))
 	return root
@@ -59,7 +63,7 @@ const tree = (): string => {
 
 const parse = (root: string): Drop => {
 	const input = JSON.parse(readFileSync(join(root, 'drops', `${DROP}.json`), 'utf8')) as unknown
-	const parsed = parseDrop(input, { garments: join(root, 'garments') })
+	const parsed = parseDrop(input, { garments: join(root, 'garments'), root })
 	assert.equal(parsed.ok, true, 'the fixture drop no longer parses')
 	if (!parsed.ok) throw new Error('unreachable')
 	return parsed.value
@@ -310,6 +314,35 @@ test('a bundle carries no path from the machine that produced it', () => {
 	const root = tree()
 	const { bundle } = composed(root)
 	assert.equal(canonBundle(bundle).includes(root), false)
+	rmSync(root, { recursive: true, force: true })
+})
+
+// --- Art ------------------------------------------------------------------
+
+test('a bundle carries the master and its dpi, and never the screen encode', () => {
+	const root = tree()
+	const { bundle } = composed(root)
+
+	const bytes = canonBundle(bundle)
+	assert.ok(bytes.includes('art/catharsis-master.avif'), 'the bundle does not carry the master')
+	assert.ok(bytes.includes('"dpi"'), 'the bundle does not state a dpi')
+	assert.ok(!bytes.includes('art/catharsis.avif'), 'the screen encode appears in the bundle')
+	assert.ok(!bytes.includes('"src"'), 'the bundle carries a screen field')
+
+	// The stated dpi is what the master itself clears at the placement width.
+	assert.equal(bundle.art.dpi.value, Math.round((3000 / (240 / 25.4)) * 10) / 10)
+	rmSync(root, { recursive: true, force: true })
+})
+
+test('a bundle carrying the screen encode is refused, naming the field', () => {
+	const root = tree()
+	const { sources } = composed(root)
+
+	const faults = trace(authored('screen-encode.json'), sources)
+	note(faults.map((f) => f.rule))
+	assert.ok(faults.some((f) => f.field === 'art.src' && /is not a print artifact/.test(f.detail)))
+	assert.ok(faults.some((f) => f.field === 'art.master' && /no print master/.test(f.detail)))
+	assert.ok(faults.some((f) => f.field === 'art.dpi' && /no dpi/.test(f.detail)))
 	rmSync(root, { recursive: true, force: true })
 })
 

@@ -46,10 +46,18 @@ export type SeenScroll = {
 	body: string
 }
 
+export type SeenNav = {
+	/** The pages the rail rendered, in served order. */
+	pages: string[]
+	/** The pages carrying `aria-current`, in served order. */
+	current: string[]
+}
+
 export type Seen = {
 	width: number
 	regions: SeenRegion[]
 	sections: SeenSection[]
+	nav: SeenNav
 	scroll: SeenScroll
 	ranks: SeenRank[]
 	strings: SeenString[]
@@ -135,11 +143,18 @@ export const probe = (): Seen => {
 		}
 	}
 
+	const nav: SeenNav = {
+		pages: [...document.querySelectorAll('[data-nav]')].map((el) => el.getAttribute('data-nav') ?? ''),
+		current: [...document.querySelectorAll('[data-nav][aria-current="true"]')].map((el) =>
+			el.getAttribute('data-nav') ?? '',
+		),
+	}
+
 	const scroll: SeenScroll = {
 		mode: document.documentElement.getAttribute('data-scroll'),
 		html: getComputedStyle(document.documentElement).overflowY,
 		body: getComputedStyle(document.body).overflowY,
 	}
 
-	return { width: window.innerWidth, regions, sections, scroll, ranks, strings, loose }
+	return { width: window.innerWidth, regions, sections, nav, scroll, ranks, strings, loose }
 }

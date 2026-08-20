@@ -16,7 +16,7 @@ import { CAMERAS, MATERIALS } from '../../../../studio/render/job.ts'
 import { ldOf, on } from '../../../agent/data.ts'
 import { Data } from '../../../agent/ld.tsx'
 import { obligationsOf } from '../../../lib/commerce/obligations.ts'
-import { meshOf, release, roll } from '../../../lib/roll.ts'
+import { held as heldOf, meshOf, release, roll } from '../../../lib/roll.ts'
 import { measures, money } from '../../../lib/show.ts'
 import { Region, Text, Value } from '../../../ui/atoms.tsx'
 import { Art } from '../../../ui/art.tsx'
@@ -52,7 +52,7 @@ const Product = async ({ params }: Params) => {
 
 	return (
 		<>
-			<Rail />
+			<Rail held={heldOf(roll(), on())?.drop.id} />
 			<div className="fold grid px-3" style={{ marginInlineStart: '48px' }}>
 			<Data ld={ldOf(drop, colourway, on())} />
 			<Scroll />

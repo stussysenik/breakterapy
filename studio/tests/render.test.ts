@@ -21,15 +21,16 @@ const GARMENTS = join(FIXTURES, 'garments')
 const DIRTY = fileURLToPath(new URL('./dirty/', import.meta.url))
 const ENTRY = fileURLToPath(new URL('../render/', import.meta.url))
 
+const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const ROOTS = { root: '/repo', out: '/repo/bin/render' }
 
 const fixture = () => {
 	const input: unknown = JSON.parse(
 		readFileSync(join(FIXTURES, 'clean', 'aw26-cargo.json'), 'utf8'),
 	)
-	const drop = parseDrop(input, { garments: GARMENTS })
+	const drop = parseDrop(input, { garments: GARMENTS, root: ROOT })
 	assert.equal(drop.ok, true, 'the clean fixture no longer parses')
-	const garment = garmentOf(drop.value, { garments: GARMENTS })
+	const garment = garmentOf(drop.value, { garments: GARMENTS, root: ROOT })
 	assert.equal(garment.ok, true, 'the fixture garment no longer resolves')
 	return { drop: drop.value, garment: garment.value as Extract<Garment, { make: 'pattern' }> }
 }

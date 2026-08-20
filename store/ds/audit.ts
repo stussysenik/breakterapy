@@ -6,6 +6,7 @@
 // see DOCS/DECISIONS.md, Parked.
 import { FOLD, RANKS, VIEWPORT, space, type Rank } from './scale.ts'
 import { editorial, regionsOf, voiceOf, type Surface } from './regions.ts'
+import { NAV } from './sections.ts'
 import type { Seen, SeenRegion } from './probe.ts'
 import type { Shot } from './measure.ts'
 
@@ -16,6 +17,7 @@ export const CHECKS = [
 	'loose', // text or pixels with no region above them
 	'rows', // a region with zero rows carrying a sentence instead
 	'fold', // a section opening, closing or following another off the fold
+	'nav', // the rail not matching the declared page list, or the wrong current page
 	'scroll', // interpolation on a chrome surface, absent from an editorial one, or a replaced scroller
 	'rank', // a lower rank rendering larger than a higher one
 	'fluid', // a computed size stepping off the clamp the scale declares
@@ -208,6 +210,38 @@ const folds = (seen: Seen): readonly string[] => {
 }
 
 /**
+ * The rail. The served rows are read off the document on one side and the
+ * declared list computed inside the gate on the other — a check routed through
+ * the rail would agree with it however it was weakened (L8).
+ *
+ * The landing names no current page, because the mark links home and the
+ * landing is not a row; every other surface carrying the rail names exactly
+ * one, and it must be declared.
+ */
+const navigates = (surface: Surface, seen: Seen): readonly string[] => {
+	if (surface === 'cart') return []
+	const out: string[] = []
+	if (seen.nav.pages.length !== NAV.length || seen.nav.pages.some((name, i) => name !== NAV[i])) {
+		out.push(`rail serves ${seen.nav.pages.join(' ')}; the declaration is ${NAV.join(' ')}`)
+	}
+	if (seen.nav.current.length > 1) {
+		out.push(`${seen.nav.current.join(' and ')} carry aria-current; the pathname names one`)
+	}
+	if (surface !== 'one' && seen.nav.current.length !== 1) {
+		out.push(`${surface} marks ${seen.nav.current.length} rows current; the pathname names one`)
+	}
+	if (surface === 'one' && seen.nav.current.length !== 0) {
+		out.push(`the landing marks ${seen.nav.current.join(' ')} current; the mark links home`)
+	}
+	for (const name of seen.nav.current) {
+		if (!(NAV as readonly string[]).includes(name)) {
+			out.push(`${name} is current but is not a declared page`)
+		}
+	}
+	return out
+}
+
+/**
  * Scroll. Interpolation belongs to editorial surfaces and to no other, and the
  * document remains the scroller everywhere: an element that hides its own
  * overflow has taken the scrollbar and the keyboard with it, whatever it put in
@@ -303,6 +337,7 @@ export const audit = (shots: readonly Shot[], want: Expectation = {}): readonly 
 		for (const held of seen.loose) at('loose', `"${held}" sits outside every region`)
 		for (const detail of empty(seen)) at('rows', detail)
 		for (const detail of folds(seen)) at('fold', detail)
+		for (const detail of navigates(surface, seen)) at('nav', detail)
 		for (const detail of scrolls(surface, seen)) at('scroll', detail)
 		for (const detail of states(surface, seen)) at('state', detail)
 		for (const detail of hierarchy(seen)) at('rank', detail)

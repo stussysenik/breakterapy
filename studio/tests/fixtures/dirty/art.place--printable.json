@@ -4,6 +4,7 @@
   "garment": "boxytee",
   "art": {
     "src": "art/catharsis.svg",
+    "master": "art/catharsis-master.avif",
     "place": { "x": 0, "y": 20, "w": 280, "h": 300 }
   },
   "colourways": ["bone", "ink"],

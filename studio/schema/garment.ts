@@ -1,6 +1,6 @@
 // A garment is authored rarely and lands as a fixed set of artifacts under a
 // fixed directory name. The spec file carries only what the export cannot imply;
-// the mesh and pattern paths are derived from the layout, never re-typed.
+// the mesh, pattern and plate paths are derived from the layout, never re-typed.
 //
 // Two things about a garment vary independently, so the type carries two
 // discriminants rather than one enum of their product:
@@ -164,5 +164,8 @@ export const resolveGarment = (root: string, id: string): Parsed<Garment> => {
 		}
 	}
 
-	return accept({ ...spec, id })
+	// Plates resolve to absolute paths here, as the mesh and pattern do: the
+	// composite job reads a resolved value, never a layout guess, and no surface
+	// re-derives the garment directory.
+	return accept({ ...spec, id, plates: spec.plates.map((p) => ({ ...p, file: at(p.file) })) })
 }

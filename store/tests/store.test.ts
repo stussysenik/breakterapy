@@ -9,34 +9,47 @@ import { parseDrop } from '../../studio/schema/parse.ts'
 
 import { REFUSED, faults, pages } from '../ds/routes.ts'
 import { REGIONS, SURFACES, editorial, unbacked } from '../ds/regions.ts'
-import { SECTIONS } from '../ds/sections.ts'
+import { NAV, SECTIONS } from '../ds/sections.ts'
 import { BUDGET, over } from '../lib/budget.ts'
 import { seasons } from '../lib/roll.ts'
 
 const APP = fileURLToPath(new URL('../app/', import.meta.url))
 const DIRTY = fileURLToPath(new URL('./dirty/app/', import.meta.url))
 const STUDIO = fileURLToPath(new URL('../../studio/tests/fixtures/', import.meta.url))
+const REPO = fileURLToPath(new URL('../../', import.meta.url))
 const GARMENTS = join(STUDIO, 'garments')
 
-// --- Requirement: the rail uses IntersectionObserver, not scroll listeners -----
-
-test('rail.tsx uses IntersectionObserver and no scroll or wheel listeners', () => {
+// --- Requirement: the rail navigates by pathname, not scroll -----------------
+test('rail.tsx reads the pathname and no scroll or wheel listener', () => {
 	const rail = fileURLToPath(new URL('../ui/rail.tsx', import.meta.url))
 	const source = readFileSync(rail, 'utf8')
-	assert.ok(source.includes('IntersectionObserver'), 'rail.tsx does not use IntersectionObserver')
+	assert.ok(source.includes('usePathname'), 'rail.tsx does not read the pathname')
+	assert.ok(!source.includes('IntersectionObserver'), 'rail.tsx scroll-spies')
 	assert.ok(!source.includes("addEventListener('scroll"), 'rail.tsx uses scroll listener')
 	assert.ok(!source.includes("addEventListener('wheel"), 'rail.tsx uses wheel listener')
 })
 
-// --- Requirement: three surfaces ---------------------------------------------
+// --- Requirement: the artwork route resolves the screen encode ----------------
 
-test('the tree holds exactly the three declared surfaces', () => {
+test('the art route resolves art.src and never art.master', () => {
+	// A print master served onto a budgeted index is L10 again: the screen
+	// encode is what the page ceiling was measured for, and the master belongs
+	// to the maker's bundle, not the web.
+	const route = fileURLToPath(new URL('../app/api/art/[drop]/route.ts', import.meta.url))
+	const source = readFileSync(route, 'utf8')
+	assert.ok(source.includes('drop.art.src'), 'the art route does not resolve art.src')
+	assert.ok(!source.includes('drop.art.master'), 'the art route resolves the print master')
+})
+
+// --- Requirement: six surfaces ----------------------------------------------
+
+test('the tree holds exactly the six declared surfaces', () => {
 	const held = pages(APP)
 	assert.equal(held.length, SURFACES.length, `surfaces: ${held.join(' ')}`)
 	assert.deepEqual(faults(APP), [])
 })
 
-test('a fourth surface is refused by name', () => {
+test('a seventh surface is refused by name', () => {
 	const found = faults(`${DIRTY}count`)
 	assert.ok(found.some((fault) => fault.rule === 'count'))
 	assert.ok(found.every((fault) => fault.rule === 'count'))
@@ -52,9 +65,9 @@ test('every refused surface name is checked', () => {
 	for (const name of REFUSED) assert.equal(typeof name, 'string')
 })
 
-// --- Requirement: the section list is the single source of truth -------------
+// --- Requirement: the section and page lists are the single source of truth ---
 
-test('the section list is defined in sections.ts and nowhere else', () => {
+test('the section and page lists are defined in sections.ts and nowhere else', () => {
 	const store = fileURLToPath(new URL('..', import.meta.url))
 	const sections = fileURLToPath(new URL('../ds/sections.ts', import.meta.url))
 	const walk = (dir: string): string[] =>
@@ -72,9 +85,13 @@ test('the section list is defined in sections.ts and nowhere else', () => {
 				: []
 		})
 
-	const pattern = /\bSECTIONS\b\s*=\s*\[/
+	const pattern = /\b(SECTIONS|NAV)\b\s*=\s*\[/
 	const offenders = walk(store).filter((file) => pattern.test(readFileSync(file, 'utf8')))
-	assert.deepEqual(offenders.map((f) => f.replace(store, '')), [], 'SECTIONS is redefined outside sections.ts')
+	assert.deepEqual(
+		offenders.map((f) => f.replace(store, '')),
+		[],
+		'SECTIONS or NAV is redefined outside sections.ts',
+	)
 })
 
 // --- Requirement: surfaces are statically generated --------------------------
@@ -129,6 +146,35 @@ test('a surface with no recorded budget is not judged', () => {
 	assert.deepEqual(over('cart', 9_000_000, 900), [])
 })
 
+// --- Requirement: no motion library may move a budget -----------------------
+
+// A motion library is bytes on every surface that mounts it — the ceilings are
+// what make that a measurement rather than a preference — so the adoption is
+// refused by import name, as a shape of source and never as vocabulary (L14).
+const MOTION = /from\s+['"](?:framer-motion|motion\/react|gsap)['"]/
+
+const motionIn = (root: string): readonly string[] => {
+	const walk = (dir: string): string[] =>
+		readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+			const path = join(dir, entry.name)
+			if (entry.isDirectory()) return walk(path)
+			return entry.isFile() && /\.tsx?$/.test(entry.name) ? [path] : []
+		})
+	return walk(root).filter((file) => MOTION.test(readFileSync(file, 'utf8')))
+}
+
+test('no motion library is imported on a served surface', () => {
+	const served = [fileURLToPath(new URL('../app/', import.meta.url)), fileURLToPath(new URL('../ui/', import.meta.url))]
+	assert.deepEqual(served.flatMap(motionIn), [], 'a motion library reached a served surface')
+})
+
+test('a motion library import is refused by name', () => {
+	const dirty = fileURLToPath(new URL('./dirty/motion/', import.meta.url))
+	const found = motionIn(dirty)
+	assert.equal(found.length, 1, 'the fixture no longer imports a motion library')
+	assert.ok(found[0]?.endsWith('app/page.tsx'), `${found[0]}`)
+})
+
 // --- Requirement: scroll is interpolated on editorial surfaces only ----------
 
 test('a surface is editorial when it holds an editorial region', () => {
@@ -147,6 +193,9 @@ test('a surface is editorial when it holds an editorial region', () => {
 test('interpolation is mounted on the editorial surfaces and on no other', () => {
 	const mounts = (path: string): boolean => readFileSync(join(APP, path), 'utf8').includes('<Scroll />')
 	assert.ok(mounts('page.tsx'), 'the one surface interpolates nothing')
+	assert.ok(mounts('[drop]/page.tsx'), 'the drop surface interpolates nothing')
+	assert.ok(mounts('seasons/page.tsx'), 'the seasons surface interpolates nothing')
+	assert.ok(mounts('artifacts/page.tsx'), 'the artifacts surface interpolates nothing')
 	assert.ok(mounts('[drop]/[colourway]/page.tsx'), 'the product surface interpolates nothing')
 	assert.ok(!mounts('cart/page.tsx'), 'the cart interpolates scroll')
 })
@@ -173,14 +222,14 @@ test('interpolation takes nothing native away', () => {
 
 const autumn: Drop = (() => {
 	const input = JSON.parse(readFileSync(join(STUDIO, 'clean/aw26-catharsis.json'), 'utf8'))
-	const parsed = parseDrop(input, { garments: GARMENTS })
+	const parsed = parseDrop(input, { garments: GARMENTS, root: REPO })
 	assert.equal(parsed.ok, true, 'the clean drop no longer parses')
 	if (!parsed.ok) throw new Error('unreachable')
 	return parsed.value
 })()
 
 const moved = (over: Partial<DropShape>): Drop => {
-	const parsed = parseDrop({ ...autumn, ...over }, { garments: GARMENTS })
+	const parsed = parseDrop({ ...autumn, ...over }, { garments: GARMENTS, root: REPO })
 	assert.equal(parsed.ok, true, `the moved drop refused: ${JSON.stringify(parsed.ok ? [] : parsed.refusals)}`)
 	if (!parsed.ok) throw new Error('unreachable')
 	return parsed.value
@@ -231,7 +280,7 @@ test('a season is closed only when every window in it has passed', () => {
 })
 
 test('a drop whose id names no season never reaches a group', () => {
-	const result = parseDrop({ ...autumn, id: 'winter26-relapse' }, { garments: GARMENTS })
+	const result = parseDrop({ ...autumn, id: 'winter26-relapse' }, { garments: GARMENTS, root: REPO })
 	assert.equal(result.ok, false, 'an id with no season stamp parsed')
 	if (result.ok) return
 	assert.ok(

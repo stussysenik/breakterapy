@@ -20,6 +20,7 @@ export const RULES = [
 	'lead', // make.shipBy earlier than window.closes plus make.leadDays
 	'floor', // price.amount below make.unitCost times make.marginFloor
 	'printable', // art placement outside the garment printable area
+	'resolution', // print master below the dpi floor at its placement width
 	'material', // colourway absent from the garment material set
 ] as const
 

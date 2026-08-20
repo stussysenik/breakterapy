@@ -68,7 +68,7 @@ export type Roots = {
 // creative surface: changing a number here changes every product image.
 
 /** Portrait 4:5, the ratio a product image is composed for. */
-const RES = [2048, 2560] as const
+export const RES = [2048, 2560] as const
 
 const SAMPLES = 256
 const SEED = 0
@@ -94,8 +94,7 @@ export const MATERIALS: Readonly<Record<Colourway, Material>> = {
  * Unverified until a real mesh lands; a mismatch shifts the decal, and the
  * golden frames are what would catch it.
  */
-export const resolveJob = (drop: Drop, garment: Extract<Garment, { make: 'pattern' }>, roots: Roots): RenderJob => ({
-	mesh: resolve(garment.mesh),
+export const resolveJob = (drop: Drop, garment: Extract<Garment, { make: 'pattern' }>, roots: Roots): RenderJob => ({	mesh: resolve(garment.mesh),
 	texture: resolve(roots.root, drop.art.src),
 	decal: [
 		drop.art.place.x / garment.printable.w,
@@ -121,3 +120,21 @@ export const canonJob = (job: RenderJob): string => canonical(job)
 
 /** The cache key: equal job bytes must produce equal frames. */
 export const hashJob = (job: RenderJob): string => digest(canonJob(job))
+
+/**
+ * The render route's own precondition, stated where the job is defined: a
+ * render job exists only for a pattern garment, and a blank that reaches the
+ * render side is a forced route — the refusal names the route, never the mesh
+ * it would have needed. The route gate scans `cmd` and `mockup` for such a
+ * read, so this check lives here, beside the type it guards.
+ */
+export const RENDER_ROUTE_REFUSAL = 'route render on a blank names no frames' as const
+
+export const renderJobOrRefuse = (
+	drop: Drop,
+	garment: Garment,
+	roots: Roots,
+): { readonly ok: true; readonly job: RenderJob } | { readonly ok: false; readonly reason: typeof RENDER_ROUTE_REFUSAL } =>
+	garment.make === 'pattern'
+		? { ok: true, job: resolveJob(drop, garment, roots) }
+		: { ok: false, reason: RENDER_ROUTE_REFUSAL }

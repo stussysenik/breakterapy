@@ -18,6 +18,7 @@ import { RULES, drifted, scan } from '../ds/lint.ts'
 import { CHECKS, audit, expected, type Check, type Expectation } from '../ds/audit.ts'
 import { INPUTS, absent, present } from '../ds/inputs.ts'
 import { FIELDS, REGIONS, STATES, regionsOf, unbacked } from '../ds/regions.ts'
+import { NAV } from '../ds/sections.ts'
 import type { Box, Seen, SeenRegion, SeenSection } from '../ds/probe.ts'
 import type { Shot } from '../ds/measure.ts'
 
@@ -184,10 +185,9 @@ const clean = (): Seen => ({
 	sections: [
 		section('loading', 0, SH, 0),
 		section('mark', SH, SH),
-		section('drop', SH * 2, SH),
-		section('roll', SH * 3, SH),
-		section('artifacts', SH * 4, SH),
+		section('held', SH * 2, SH),
 	],
+	nav: { pages: [...NAV], current: [] },
 	scroll: { mode: 'on', html: 'visible', body: 'visible' },
 	ranks: RANKS.map((rank, index) => ({
 		rank: index,
@@ -331,6 +331,31 @@ const WEAKENINGS: readonly (readonly [Check, () => Seen, Expectation])[] = [
 			return { ...clean(), regions }
 		},
 		{ mesh: 'b'.repeat(64) },
+	],
+	[
+		'nav',
+		() => ({ ...clean(), nav: { pages: [...NAV], current: ['seasons'] } }),
+		{},
+	],
+	[
+		'nav',
+		() => ({ ...clean(), nav: { pages: NAV.filter((name) => name !== 'seasons'), current: [] } }),
+		{},
+	],
+	[
+		'nav',
+		() => ({ ...clean(), nav: { pages: [...NAV], current: NAV.slice(0, 2) } }),
+		{},
+	],
+	[
+		'region',
+		() => {
+			const regions = clean().regions.map((region) => ({ ...region }))
+			const first = regions[0]
+			if (first !== undefined) regions.push({ ...first, name: 'story', parent: 'root' })
+			return { ...clean(), regions }
+		},
+		{},
 	],
 ]
 

@@ -2,26 +2,33 @@ import { absent } from './inputs.ts'
 import { audit } from './audit.ts'
 import { shoot, type Page } from './measure.ts'
 import { VIEWPORT } from './scale.ts'
-import { meshOf, ROOT, roll } from '../lib/roll.ts'
+import { meshOf, ROOT, roll, held as heldOf } from '../lib/roll.ts'
+import { on } from '../agent/data.ts'
 
 const WIDTHS = [VIEWPORT.min, 600, 900, 1200, VIEWPORT.max] as const
 
 const pages = (): readonly Page[] => {
-	const held = roll()[0]
-	const three: Page[] = [{ surface: 'one', path: '/' }]
+	const entries = roll()
+	const held = heldOf(entries, on())
+	const six: Page[] = [{ surface: 'one', path: '/' }]
 	if (held !== undefined) {
 		const colourway = held.drop.colourways[0]
 		if (colourway !== undefined) {
-			three.push({ surface: 'product', path: `/${held.drop.id}/${colourway}` })
+			six.push(
+				{ surface: 'drop', path: `/${held.drop.id}` },
+				{ surface: 'product', path: `/${held.drop.id}/${colourway}` },
+			)
 		}
 	}
-	three.push({ surface: 'cart', path: '/cart' })
-	return three
+	six.push({ surface: 'seasons', path: '/seasons' })
+	six.push({ surface: 'artifacts', path: '/artifacts' })
+	six.push({ surface: 'cart', path: '/cart' })
+	return six
 }
 
 const report = async (port: number, base: string): Promise<number> => {
 	const surfaces = pages()
-	const held = roll()[0]
+	const held = heldOf(roll(), on())
 	const shots = await shoot(port, base, surfaces, WIDTHS)
 	const faults = audit(shots, { mesh: held === undefined ? undefined : meshOf(held) })
 

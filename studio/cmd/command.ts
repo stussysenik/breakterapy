@@ -52,7 +52,7 @@ export type Command = {
 	readonly args: z.ZodObject
 	readonly gates: readonly Gate[]
 	/** Unknown input, because both surfaces hand over what they received. */
-	readonly run: (args: unknown, ctx: Ctx) => Result
+	readonly run: (args: unknown, ctx: Ctx) => Result | Promise<Result>
 }
 
 export const ok = (note: string, wrote: readonly string[], report: readonly Report[]): Result => ({
@@ -76,7 +76,7 @@ export const define = <A extends z.ZodObject>(spec: {
 	readonly about: string
 	readonly args: A
 	readonly gates: readonly Gate[]
-	readonly run: (args: z.infer<A>, ctx: Ctx) => Result
+	readonly run: (args: z.infer<A>, ctx: Ctx) => Result | Promise<Result>
 }): Command => ({
 	name: spec.name,
 	about: spec.about,

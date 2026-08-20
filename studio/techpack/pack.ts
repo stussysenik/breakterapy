@@ -39,7 +39,7 @@ export const pack = (root: string, id: string): Packing => {
 		return { ok: false, faults: [fault('drop', `drops/${id}.json is not JSON`)] }
 	}
 
-	const parsed = parseDrop(input, { garments: join(root, 'garments') })
+	const parsed = parseDrop(input, { garments: join(root, 'garments'), root })
 	if (!parsed.ok) {
 		return {
 			ok: false,

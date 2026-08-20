@@ -126,7 +126,7 @@ Shelved until conditions change: a device with the software, a paid account that
 |---|---|---|
 | `render` 3.x–5.x | needs Blender + CLO mesh. Blender is ARM-native but the user has not installed it; CLO3D is a paid trial and the user does not run it | `brew install blender` + one CLO export into `garments/*/model.glb` |
 | `studio` 2.3 | same blocker — `drop.render` shells out to Blender | same |
-| `commerce` 2.x | needs D5 promoted from `proposed` to `agreed` and a Shopify dev store provisioned | user decision + one free dev store at partners.shopify.com |
+| `commerce` 2.x | needs D5 promoted from `proposed` to `agreed` — the 2026-08-09 amendment names Stripe, and test mode needs no dev store | user promotion of D5 |
 | `print` plates | a blank's plates are supplier photography or a bought blank and an afternoon; the licence question is unanswered (Q5) | Q5 resolved in READINGS, or photographing a bought blank |
 
 ## Surgical Minimalism

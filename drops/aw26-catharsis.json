@@ -1,0 +1,22 @@
+{
+  "id": "aw26-catharsis",
+  "activity": "breaking",
+  "garment": "boxytee",
+  "art": {
+    "src": "art/catharsis.avif",
+    "master": "art/catharsis-master.avif",
+    "place": { "x": 10, "y": 20, "w": 240, "h": 300 }
+  },
+  "colourways": ["bone", "ink"],
+  "sizes": ["s", "m", "l", "xl"],
+  "window": { "opens": "2026-09-15", "closes": "2026-09-29" },
+  "make": {
+    "maker": "fixture",
+    "leadDays": 30,
+    "unitCost": 2600,
+    "marginFloor": 2.5,
+    "shipBy": "2026-11-15",
+    "moq": 40
+  },
+  "story": "The floor is where the day gets processed."
+}

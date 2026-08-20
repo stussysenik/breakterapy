@@ -75,7 +75,7 @@ export const usage = (): string =>
 
 export type Exit = { readonly code: number; readonly out: string }
 
-export const run = (argv: readonly string[], ctx: Ctx): Exit => {
+export const run = async (argv: readonly string[], ctx: Ctx): Promise<Exit> => {
 	const [verb, ...rest] = argv
 	if (verb === undefined) return { code: 2, out: usage() }
 
@@ -85,12 +85,12 @@ export const run = (argv: readonly string[], ctx: Ctx): Exit => {
 	const parsed = flags(command, rest)
 	if (!parsed.ok) return { code: 2, out: parsed.detail }
 
-	const result = command.run(parsed.args, ctx)
+	const result = await command.run(parsed.args, ctx)
 	return { code: result.ok ? 0 : 1, out: text(result) }
 }
 
 if (process.argv[1] === import.meta.filename) {
-	const exit = run(process.argv.slice(2), { root: join(import.meta.dirname, '../..') })
+	const exit = await run(process.argv.slice(2), { root: join(import.meta.dirname, '../..') })
 	process.stdout.write(`${exit.out}\n`)
 	process.exit(exit.code)
 }

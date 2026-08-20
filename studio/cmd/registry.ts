@@ -10,9 +10,13 @@ import { existsSync, readFileSync } from 'node:fs'
 import { z } from 'zod'
 
 import { canon, canonical } from '../schema/canon.ts'
+import type { Garment } from '../schema/garment.ts'
 import { resolveGarment } from '../schema/garment.ts'
 import { parseDrop } from '../schema/parse.ts'
-import { canonJob, hashJob, resolveJob } from '../render/job.ts'
+import { canonJob, hashJob, renderJobOrRefuse } from '../render/job.ts'
+import { compose } from '../mockup/compose.ts'
+import { canonComposite, resolveComposite, runHash } from '../mockup/job.ts'
+import { route } from '../mockup/route.ts'
 import { type Command, define, failed, no, ok, passed } from './command.ts'
 import {
 	QUOTES,
@@ -62,7 +66,7 @@ export const REGISTRY: readonly Command[] = [
 				return no([failed('parse', `${args.file} is not JSON`)])
 			}
 
-			const parsed = parseDrop(input, { garments: garmentsDir(ctx) })
+			const parsed = parseDrop(input, { garments: garmentsDir(ctx), root: ctx.root })
 			if (!parsed.ok) {
 				return no(parsed.refusals.map((r) => failed('parse', `${r.path} ${r.rule}: ${r.detail}`)))
 			}
@@ -99,31 +103,60 @@ export const REGISTRY: readonly Command[] = [
 
 	define({
 		name: 'drop.render',
-		about: 'Resolve a render job and produce its frames.',
+		about: 'Image a drop along its route: composite stills for a blank, frames for a pattern.',
 		args: z.strictObject({ drop: id }),
 		gates: ['args', 'parse', 'garment'],
-		run: (args, ctx) => {
-			const resolved = resolveDrop(ctx, args.drop)
+		run: async (args, ctx) => {
+			const resolved = await resolveDrop(ctx, args.drop)
 			if (!resolved.ok) return no(resolved.report)
 
-			if (resolved.garment.make !== 'pattern') {
-				return no([...resolved.report, failed('frames', 'blank has no render frames')])
+			if (route(resolved.garment) === 'composite') {
+				const jobs = await resolveComposite(
+					resolved.drop,
+					resolved.garment as Extract<Garment, { make: 'blank' }>,
+					{ root: ctx.root, out: framesDir(ctx) },
+				)
+				if (!jobs.ok) {
+					return no([...resolved.report, ...jobs.refusals.map((r) => failed('frames', `${r.path} ${r.rule}: ${r.detail}`))])
+				}
+
+				const written = write(ctx.root, `bin/render/${args.drop}/job.json`, `${canonComposite(jobs.value)}\n`)
+				if (!written.ok) return no([...resolved.report, failed('frames', written.detail)])
+
+				try {
+					for (const job of jobs.value) await compose(job)
+				} catch (error) {
+					// A plate already read its pixels; the unguarded read is the
+					// artwork. Refuse naming the fault, never crash the command.
+					return no([
+						...resolved.report,
+						failed('frames', `composition failed: ${error instanceof Error ? error.message : String(error)}`),
+					])
+				}
+
+				return ok(
+					`${jobs.value.length} stills at ${runHash(jobs.value.map((j) => j.out)).slice(0, 12)}`,
+					[written.path, ...jobs.value.map((j) => j.out)],
+					[...resolved.report, passed('frames', `${jobs.value.length} stills composed`)],
+				)
 			}
 
-			const job = resolveJob(resolved.drop, resolved.garment, {
+			const job = renderJobOrRefuse(resolved.drop, resolved.garment, {
 				root: ctx.root,
 				out: framesDir(ctx),
 			})
-			const written = write(ctx.root, `bin/render/${args.drop}/job.json`, `${canonJob(job)}\n`)
+			if (!job.ok) return no([...resolved.report, failed('frames', job.reason)])
+
+			const written = write(ctx.root, `bin/render/${args.drop}/job.json`, `${canonJob(job.job)}\n`)
 			if (!written.ok) return no([...resolved.report, failed('frames', written.detail)])
 
 			const fault = blender(jobPath(ctx, args.drop), ctx.root)
 			if (fault) return no([...resolved.report, failed('frames', fault)])
 
 			return ok(
-				`${job.frames.length} frames at ${hashJob(job).slice(0, 12)}`,
-				[written.path, ...job.frames.map((f) => `bin/render/${args.drop}/${f.name}.png`)],
-				[...resolved.report, passed('frames', `${job.frames.length} frames rendered`)],
+				`${job.job.frames.length} frames at ${hashJob(job.job).slice(0, 12)}`,
+				[written.path, ...job.job.frames.map((f) => `bin/render/${args.drop}/${f.name}.png`)],
+				[...resolved.report, passed('frames', `${job.job.frames.length} frames rendered`)],
 			)
 		},
 	}),
@@ -133,8 +166,8 @@ export const REGISTRY: readonly Command[] = [
 		about: 'Run every gate for one drop and report each.',
 		args: z.strictObject({ drop: id }),
 		gates: ['args', 'parse', 'garment', 'quote', 'frames'],
-		run: (args, ctx) => {
-			const report = runGates(ctx, args.drop)
+		run: async (args, ctx) => {
+			const report = await runGates(ctx, args.drop)
 			const bad = report.filter((r) => !r.ok)
 			// Reporting is the effect. A gate run that found faults still ran, so it
 			// returns them as its result rather than as a refusal.
@@ -151,8 +184,8 @@ export const REGISTRY: readonly Command[] = [
 		about: 'Publish a drop, refusing while any gate fails.',
 		args: z.strictObject({ drop: id }),
 		gates: ['args', 'parse', 'garment', 'quote', 'frames'],
-		run: (args, ctx) => {
-			const report = runGates(ctx, args.drop)
+		run: async (args, ctx) => {
+			const report = await runGates(ctx, args.drop)
 			if (report.some((r) => !r.ok)) return no(report)
 
 			const drop = JSON.parse(readFileSync(dropPath(ctx, args.drop), 'utf8')) as unknown

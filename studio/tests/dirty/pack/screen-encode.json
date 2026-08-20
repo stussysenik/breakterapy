@@ -1,0 +1,123 @@
+{
+  "blank": {
+    "value": {
+      "supplier": "fixture",
+      "sku": "BT-100-BONE"
+    },
+    "from": "garment.blank"
+  },
+  "drop": {
+    "value": "aw26-catharsis",
+    "from": "drop.id"
+  },
+  "garment": {
+    "value": "boxytee",
+    "from": "drop.garment"
+  },
+  "printable": {
+    "value": {
+      "w": 260,
+      "h": 340
+    },
+    "from": "garment.printable"
+  },
+  "run": {
+    "value": [
+      "s",
+      "m",
+      "l",
+      "xl"
+    ],
+    "from": "garment.run"
+  },
+  "fit": {
+    "value": {
+      "silhouette": "top",
+      "rows": [
+        {
+          "size": "s",
+          "chest": 540,
+          "length": 680,
+          "sleeve": 200
+        },
+        {
+          "size": "m",
+          "chest": 570,
+          "length": 700,
+          "sleeve": 210
+        },
+        {
+          "size": "l",
+          "chest": 600,
+          "length": 720,
+          "sleeve": 220
+        },
+        {
+          "size": "xl",
+          "chest": 630,
+          "length": 740,
+          "sleeve": 230
+        }
+      ]
+    },
+    "from": "garment.fit"
+  },
+  "materials": {
+    "value": [
+      "bone",
+      "ink"
+    ],
+    "from": "drop.colourways"
+  },
+  "quantities": [
+    {
+      "size": "s",
+      "value": 3,
+      "from": [
+        "o1",
+        "o2",
+        "o3"
+      ]
+    },
+    {
+      "size": "m",
+      "value": 14,
+      "from": [
+        "o6",
+        "o7"
+      ]
+    },
+    {
+      "size": "l",
+      "value": 16,
+      "from": [
+        "o8",
+        "o9"
+      ]
+    },
+    {
+      "size": "xl",
+      "value": 8,
+      "from": [
+        "o10",
+        "o11"
+      ]
+    }
+  ],
+  "shipBy": {
+    "value": "2026-11-15",
+    "from": "drop.make.shipBy"
+  },
+  "terms": {
+    "value": {
+      "maker": "fixture",
+      "unitCost": 2600,
+      "moq": 40,
+      "leadDays": 30
+    },
+    "from": "quote"
+  },
+  "art": {
+    "src": "art/catharsis.avif"
+  }
+}

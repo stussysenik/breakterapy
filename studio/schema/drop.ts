@@ -21,6 +21,8 @@ export const DropShape = z.strictObject({
 
 	art: z.strictObject({
 		src: z.string().min(1),
+		// The print file. `src` is sized for a page ceiling and cannot be both.
+		master: z.string().min(1),
 		place: z.strictObject({ x: mm, y: mm, w: span, h: span }),
 	}),
 

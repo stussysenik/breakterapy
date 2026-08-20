@@ -24,9 +24,9 @@ const PICKER = 'lib/backend.ts'
 /** The patterns below are text that matches the patterns below. Only this file is exempt. */
 const SELF = 'lib/commerce/boundary.ts'
 
-const VENDOR = /from\s+['"]((?:@shopify\/|shopify-)[^'"]*)['"]/
+const VENDOR = /from\s+['"]((?:@shopify\/|shopify-|@stripe\/|stripe)[^'"]*)['"]/
 const CARD = /\b(card[\s_-]?number|cc[\s_-]?number|cvv|cvc|credit[\s_-]?card)\b/i
-const IMPL = /from\s+['"][^'"]*commerce\/((?:fixture|shopify)[^'"]*)['"]/
+const IMPL = /from\s+['"][^'"]*commerce\/((?:fixture|stripe)[^'"]*)['"]/
 
 const within = (rel: string, dir: string): boolean => rel === dir || rel.startsWith(`${dir}/`)
 

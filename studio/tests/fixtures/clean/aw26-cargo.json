@@ -4,6 +4,7 @@
   "garment": "cargo",
   "art": {
     "src": "art/cargo.avif",
+    "master": "art/catharsis-master.avif",
     "place": { "x": 10, "y": 10, "w": 180, "h": 240 }
   },
   "colourways": ["ink"],

@@ -26,7 +26,7 @@ const STUDIO = join(ROOT, 'studio/tests/fixtures')
 
 const drop: Drop = (() => {
 	const input = JSON.parse(readFileSync(join(STUDIO, 'clean/aw26-catharsis.json'), 'utf8'))
-	const parsed = parseDrop(input, { garments: join(STUDIO, 'garments') })
+	const parsed = parseDrop(input, { garments: join(STUDIO, 'garments'), root: ROOT })
 	assert.equal(parsed.ok, true, 'the clean drop no longer parses')
 	if (!parsed.ok) throw new Error('unreachable')
 	return parsed.value
@@ -148,6 +148,7 @@ const sale = (strings: readonly SeenString[], surface: Shot['surface'] = 'produc
 		width: 1200,
 		regions: [],
 		sections: [],
+		nav: { pages: [], current: [] },
 		scroll: { mode: 'on', html: 'visible', body: 'visible' },
 		ranks: [],
 		strings: [...strings],

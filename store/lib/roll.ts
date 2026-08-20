@@ -44,13 +44,13 @@ export type Release = {
 }
 
 const load = (path: string): Release => {
-	const parsed = parseDrop(JSON.parse(readFileSync(path, 'utf8')), { garments: ROOTS.garments })
+	const parsed = parseDrop(JSON.parse(readFileSync(path, 'utf8')), { garments: ROOTS.garments, root: ROOT })
 	if (!parsed.ok) {
 		const lines = parsed.refusals.map((r) => `${r.path} ${r.rule} ${r.detail}`).join('\n')
 		throw new Error(`${path} refused\n${lines}`)
 	}
 	const drop = parsed.value
-	const garment = garmentOf(drop, { garments: ROOTS.garments })
+	const garment = garmentOf(drop, { garments: ROOTS.garments, root: ROOT })
 	if (!garment.ok) throw new Error(`${path} garment refused`)
 	return {
 		drop,
@@ -71,6 +71,16 @@ export const roll = (): readonly Release[] => {
 
 export const release = (id: string): Release | undefined =>
 	roll().find((entry) => entry.drop.id === id)
+
+/**
+ * The drop this store is about. Open is the definition the rest of the tree
+ * already holds — `seasons` closes a season when every window has closed, and
+ * `availabilityOf` sells a drop as a pre-order for as long as its window
+ * stands — so a drop is the held one until it closes, not once it opens. The
+ * roll is sorted newest-window-first, so the first match is the newest.
+ */
+export const held = (entries: readonly Release[], on: string): Release | undefined =>
+	entries.find((entry) => on <= entry.drop.window.closes)
 
 /**
  * One season of the roll. A season a drop has stated, the releases that stated

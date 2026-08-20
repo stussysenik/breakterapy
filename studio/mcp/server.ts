@@ -33,18 +33,18 @@ const PROTOCOL = '2025-06-18'
 
 type Request = { readonly id?: number | string; readonly method: string; readonly params?: unknown }
 
-export const call = (params: unknown, ctx: Ctx): unknown => {
+export const call = async (params: unknown, ctx: Ctx): Promise<unknown> => {
 	const shape = z.object({ name: z.string(), arguments: z.unknown().optional() }).safeParse(params)
 	if (!shape.success) return { content: [{ type: 'text', text: 'tools/call took no tool name' }], isError: true }
 
 	const command = REGISTRY.find((c) => toolName(c.name) === shape.data.name)
 	if (!command) return { content: [{ type: 'text', text: `no tool named ${shape.data.name}` }], isError: true }
 
-	const result = command.run(shape.data.arguments ?? {}, ctx)
+	const result = await command.run(shape.data.arguments ?? {}, ctx)
 	return { content: [{ type: 'text', text: text(result) }], isError: !result.ok }
 }
 
-const answer = (request: Request, ctx: Ctx): unknown => {
+const answer = async (request: Request, ctx: Ctx): Promise<unknown> => {
 	switch (request.method) {
 		case 'initialize':
 			return {
@@ -74,16 +74,19 @@ export const serve = (ctx: Ctx): void => {
 			return
 		}
 
-		const result = answer(request, ctx)
-		// A notification carries no id and takes no reply.
-		if (request.id === undefined) return
+		// Replies carry the request's id, so an awaited command resolving later
+		// than the next line still answers the call that asked.
+		void answer(request, ctx).then((result) => {
+			// A notification carries no id and takes no reply.
+			if (request.id === undefined) return
 
-		const body =
-			result === undefined
-				? { jsonrpc: '2.0', id: request.id, error: { code: -32601, message: `no method ${request.method}` } }
-				: { jsonrpc: '2.0', id: request.id, result }
+			const body =
+				result === undefined
+					? { jsonrpc: '2.0', id: request.id, error: { code: -32601, message: `no method ${request.method}` } }
+					: { jsonrpc: '2.0', id: request.id, result }
 
-		process.stdout.write(`${JSON.stringify(body)}\n`)
+			process.stdout.write(`${JSON.stringify(body)}\n`)
+		})
 	})
 }
 

@@ -4,6 +4,7 @@
   "garment": "nomesh",
   "art": {
     "src": "art/catharsis.svg",
+    "master": "art/catharsis-master.avif",
     "place": { "x": 10, "y": 20, "w": 240, "h": 300 }
   },
   "colourways": ["bone"],

@@ -47,11 +47,30 @@ export const HEADROOM = 1.25
  * the install worker is refused for the weighed shots — installed, it precaches
  * the lookbook, which is the next surfaces' bytes landing on whichever one
  * registered it. The offline step lets it install and proves it separately.
+ *
+ * Re-measured again when the one-pager was retired and its sections became
+ * pages. Every figure below records the delta from the figure it replaced
+ * (L10): a ceiling that moved without a measured reason is an excuse, not a
+ * measurement. `one` is now a loading still, the mark and one card — 344464B
+ * over 18 requests, lighter than the expanded index it replaced, and the
+ * previous ceiling holds. `drop` is the story surface — 468033B over 27, the
+ * plate and the held artwork — and carries a new ceiling. `seasons` (306007B
+ * over 16) and `artifacts` (305793B over 16) were sections of the one-pager
+ * and are lighter as pages, with new ceilings. `product` replaced the
+ * scroll-spy with the rail and fell to 458482B over 17, under the ceiling the
+ * one-pager left. `cart` is not budgeted: chrome with one job, untouched by
+ * this change, and the unjudged-surface test still reads it.
  */
 export const BUDGET = {
-	/** Measured 343661B over 17 requests: the roll, the shell, the artwork, the loading still, both faces. */
+	/** Measured 344464B over 18 requests: the still, the mark, one card, the shell, both faces. */
 	one: { bytes: 430_000, requests: 20 },
-	/** Measured 413642B over 16 requests: adds the viewer, the mesh and interpolation. */
+	/** Measured 468033B over 27 requests: adds the plate and the held artwork. */
+	drop: { bytes: 585_000, requests: 34 },
+	/** Measured 306007B over 16 requests: the roll, the shell, both faces. */
+	seasons: { bytes: 382_500, requests: 20 },
+	/** Measured 305793B over 16 requests: the catalogue cards. */
+	artifacts: { bytes: 382_200, requests: 20 },
+	/** Measured 458482B over 17 requests: adds the viewer, the mesh and interpolation. */
 	product: { bytes: 520_000, requests: 20 },
 } as const satisfies Readonly<Record<string, Ceiling>>
 

@@ -16,7 +16,7 @@ import { DropShape } from '../../studio/schema/drop.ts'
  */
 export type Voice = 'chrome' | 'editorial'
 
-export const SURFACES = ['one', 'product', 'cart'] as const
+export const SURFACES = ['one', 'drop', 'seasons', 'artifacts', 'product', 'cart'] as const
 export type Surface = (typeof SURFACES)[number]
 
 /**
@@ -59,13 +59,23 @@ export const REGIONS: Readonly<Record<Surface, readonly Region[]>> = {
 		{ name: 'rail', voice: 'chrome', fields: [], house: true },
 		{ name: 'loading', voice: 'editorial', fields: [], house: true },
 		{ name: 'mark', voice: 'chrome', fields: [], house: true },
-		{ name: 'roll', voice: 'editorial', fields: ['id', 'art.src', 'window.opens', 'window.closes'] },
+		{ name: 'held', voice: 'editorial', fields: ['id', 'activity', 'art.src', 'window.opens', 'window.closes', 'price.amount'] },
+	],
+	drop: [
+		{ name: 'rail', voice: 'chrome', fields: [], house: true },
 		{ name: 'title', voice: 'editorial', fields: ['id', 'activity'] },
 		{ name: 'art', voice: 'editorial', fields: ['art.src', 'art.place'] },
 		{ name: 'story', voice: 'editorial', fields: ['story'] },
 		{ name: 'window', voice: 'chrome', fields: ['window.opens', 'window.closes'] },
 		{ name: 'run', voice: 'chrome', fields: ['colourways', 'sizes'] },
 		{ name: 'price', voice: 'chrome', fields: ['price.amount', 'price.currency'] },
+	],
+	seasons: [
+		{ name: 'rail', voice: 'chrome', fields: [], house: true },
+		{ name: 'roll', voice: 'editorial', fields: ['id', 'art.src', 'window.opens', 'window.closes'] },
+	],
+	artifacts: [
+		{ name: 'rail', voice: 'chrome', fields: [], house: true },
 		{ name: 'artifacts', voice: 'editorial', fields: ['art.src', 'id', 'activity'] },
 	],
 	product: [

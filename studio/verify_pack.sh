@@ -31,9 +31,10 @@ fi
 # A tree carrying one drop, its garment, a recorded quote and a cleared record.
 tree() {
 	dir=$(mktemp -d)
-	mkdir -p "$dir/drops"
+	mkdir -p "$dir/drops" "$dir/art"
 	cp -R studio/tests/fixtures/garments "$dir/garments"
 	cp "studio/tests/fixtures/clean/$drop.json" "$dir/drops/"
+	cp art/catharsis-master.avif "$dir/art/"
 	cp studio/tests/fixtures/orders.json "$dir/drops/orders.json"
 	cp studio/tests/fixtures/makers.json "$dir/drops/makers.json"
 	echo "$dir"
