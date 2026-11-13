@@ -10,7 +10,7 @@ Disk is the only memory. Every session reads this first and writes it last.
 | Blocked | `render` 3.x 4.x 5.x and `studio` 2.3 on Blender and a CLO mesh · `commerce` 2.x on D5 and a dev store · `face` and `store` on `art/wordmark.svg` alone, D14 — the loading point and both faces are on disk · the placement state of the garment region is unreachable on a page until `model.glb` is an artifact a garment may lack, which is a `drop-schema` amendment — it is measured as a weakened shot meanwhile |
 | Window | 2026-09-15 opens · 2026-09-29 closes — see DOCS/RELEASE.md |
 | Ship-by | refused — Q3 open, no maker, no lead time |
-| Recorded | 2026-07-30 |
+| Recorded | 2026-08-10 |
 
 ## Waves
 
@@ -30,8 +30,9 @@ One change per subsystem, each with exactly one spec. `[x]` means verified-and-w
 | 5 | `blank` | garment make discriminant, per-silhouette fit, hoodie tee and pant representable | 21/21 | drop, techpack, store |
 | 6 | `print` | blank garment imaging, composite route, print resolution | 12/48 | drop, blank |
 | 6 | `onepage` | single-page store, artifact catalogue, dash rail, native motion | 31/42 | store, face |
+| 7 | `canvas` | generative print-composition surface, one engine two surfaces, seeded-deterministic export, blank library | 0/31 | drop, print, store |
 
-260 tasks total.
+291 tasks total.
 
 ## Gates
 

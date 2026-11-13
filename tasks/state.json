@@ -1,5 +1,5 @@
 {
-  "wave": 6,
+  "wave": 7,
   "change": "studio",
   "task": "2.3 `drop.render` — resolve a job and produce frames",
   "gates": {
@@ -22,7 +22,8 @@
   "next": [
     "studio 2.3 `drop.render` — resolve a job and produce frames",
     "print 1.7 Prove by weakening: restore the unconditional `MESH` check and confirm the",
-    "onepage 4.8 Measured shot: at all five widths the rail is 48px wide, rows are 24px, and"
+    "onepage 4.8 Measured shot: at all five widths the rail is 48px wide, rows are 24px, and",
+    "canvas 1.1 In `store/ds/scale.ts`, add `CHALK = { roughness: 0.6, grain: 0.4, jitter: 1.5 }`"
   ],
   "changes": [
     {
@@ -36,6 +37,12 @@
       "done": 21,
       "total": 21,
       "archived": true
+    },
+    {
+      "id": "canvas",
+      "done": 0,
+      "total": 31,
+      "archived": false
     },
     {
       "id": "commerce",
@@ -98,5 +105,5 @@
       "archived": true
     }
   ],
-  "updated": "2026-07-30"
+  "updated": "2026-08-10"
 }
